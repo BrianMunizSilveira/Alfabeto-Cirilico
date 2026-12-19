@@ -34,12 +34,17 @@ export function Footer({ onNavigate }) {
       name: 'Teste seus Conhecimentos',
       icon: '🧠',
       mode: 'testar'
+    },
+    {
+      name: 'Palavras',
+      icon: '🗣️',
+      mode: 'palavras'
     }
   ], [])
 
   const stats = useMemo(() => [
     { label: '33 Letras', value: 'Alfabeto Completo' },
-    { label: '3 Modos', value: 'de Aprendizado' },
+    { label: '4 Modos', value: 'de Aprendizado' },
     { label: '100%', value: 'Gratuito' }
   ], [])
 

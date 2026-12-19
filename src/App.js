@@ -4,6 +4,7 @@ import Footer from './components/Footer';
 import LearningMode from './components/LearningMode';
 import PracticeMode from './components/PracticeMode';
 import TestMode from './components/TestMode';
+import WordsMode from './components/WordsMode';
 
 // Importando o novo arquivo de estilos
 import './styles/modern.css';
@@ -37,7 +38,8 @@ export default function App() {
   const modes = [
     { key: 'aprender', label: 'Aprender', icon: '📚' },
     { key: 'praticar', label: 'Praticar', icon: '🎯' },
-    { key: 'testar', label: 'Testar', icon: '🧠' }
+    { key: 'testar', label: 'Testar', icon: '🧠' },
+    { key: 'palavras', label: 'Palavras', icon: '🗣️' }
   ];
 
   return (
@@ -64,6 +66,7 @@ export default function App() {
           {activeMode === 'aprender' && <LearningMode />}
           {activeMode === 'praticar' && <PracticeMode />}
           {activeMode === 'testar' && <TestMode />}
+          {activeMode === 'palavras' && <WordsMode />}
         </main>
 
         <Footer onNavigate={(mode) => {

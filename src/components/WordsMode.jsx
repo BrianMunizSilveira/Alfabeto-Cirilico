@@ -93,7 +93,10 @@ const optionLabel = (question, option) =>
   question.type === 'palavra-traducao' ? option.traducao : option.palavra
 
 export function WordsMode() {
-  const [tab, setTab] = useState('aprender') // aprender | quiz
+  const [tab, setTab] = useState('aprender') // aprender | flashcard | quiz
+  const [showProgress, setShowProgress] = useState(false)
+  const [flashWord, setFlashWord] = useState(null)
+  const [flashFlipped, setFlashFlipped] = useState(false)
   const [theme, setTheme] = useState('todos')
   const [showReading, setShowReading] = useState(true)
   const [showTranslation, setShowTranslation] = useState(true)
@@ -194,6 +197,45 @@ export function WordsMode() {
       return
     }
     newQuestion()
+  }
+
+  const nextFlashcard = useCallback(() => {
+    setFlashWord(pickWeightedWord(progress))
+    setFlashFlipped(false)
+  }, [progress])
+
+  useEffect(() => {
+    if (tab === 'flashcard' && !flashWord) nextFlashcard()
+  }, [tab, flashWord, nextFlashcard])
+
+  const answerFlashcard = (knew) => {
+    if (!flashWord) return
+    const key = flashWord.palavra
+    setProgress(prev => {
+      const stats = prev.palavras[key] || { tentativas: 0, acertos: 0 }
+      return {
+        palavras: {
+          ...prev.palavras,
+          [key]: {
+            tentativas: stats.tentativas + 1,
+            acertos: stats.acertos + (knew ? 1 : 0)
+          }
+        },
+        totalRespondidas: prev.totalRespondidas + 1,
+        totalAcertos: prev.totalAcertos + (knew ? 1 : 0)
+      }
+    })
+    setFlashWord(null)
+    setFlashFlipped(false)
+  }
+
+  const masteryLevel = (word) => {
+    const stats = progress.palavras[word.palavra]
+    if (!stats || stats.tentativas === 0) return 'sem-dados'
+    const acc = stats.acertos / stats.tentativas
+    if (acc >= 0.8 && stats.tentativas >= 3) return 'dominada'
+    if (acc >= 0.5) return 'quase'
+    return 'aprendendo'
   }
 
   const filteredWords = theme === 'todos'
@@ -368,7 +410,7 @@ export function WordsMode() {
       <div style={{ textAlign: 'center', marginBottom: '20px' }}>
         <h2 style={{ marginBottom: '5px' }}>Palavras</h2>
         <p style={{ margin: 0 }}>
-          As primeiras 50 palavras: leia em voz alta, esconda a leitura
+          200 palavras por tema: leia em voz alta, esconda a leitura
           quando der e teste no quiz. Total salvo: {progress.totalAcertos}/{progress.totalRespondidas}
         </p>
       </div>
@@ -381,14 +423,91 @@ export function WordsMode() {
           📖 Aprender palavras
         </button>
         <button
+          onClick={() => setTab('flashcard')}
+          className={`filter-btn ${tab === 'flashcard' ? 'active' : 'inactive'}`}
+        >
+          🃏 Flashcards
+        </button>
+        <button
           onClick={() => setTab('quiz')}
           className={`filter-btn ${tab === 'quiz' ? 'active' : 'inactive'}`}
         >
           🧠 Quiz de leitura
         </button>
+        <button
+          onClick={() => setShowProgress(!showProgress)}
+          className={`filter-btn ${showProgress ? 'active' : 'inactive'}`}
+          aria-pressed={showProgress}
+        >
+          📊 Meu progresso
+        </button>
       </div>
 
-      {tab === 'quiz' ? renderQuiz() : (
+      {showProgress && (
+        <div className='words-progress-map'>
+          <strong>Mapa de domínio das 200 palavras</strong>
+          <div style={{ fontSize: '13px', margin: '6px 0 12px' }}>
+            ⚪ sem dados · 🔴 aprendendo (&lt;50%) · 🟡 quase lá (50%+) ·
+            🟢 dominada (80%+ em 3+ tentativas)
+          </div>
+          <div className='words-mastery-grid'>
+            {wordsData.map(word => {
+              const stats = progress.palavras[word.palavra]
+              const pct = stats && stats.tentativas > 0
+                ? Math.round((stats.acertos / stats.tentativas) * 100)
+                : null
+              return (
+                <div
+                  key={word.palavra}
+                  className={`words-mastery-cell ${masteryLevel(word)}`}
+                  title={`${word.palavra} (${word.leitura}) — ${word.traducao}${pct !== null ? ` · ${pct}%` : ''}`}
+                >
+                  <span>{word.palavra}</span>
+                  {pct !== null && <small>{pct}%</small>}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {tab === 'quiz' ? renderQuiz() : tab === 'flashcard' ? (
+        <div className='words-quiz' style={{ textAlign: 'center' }}>
+          {flashWord && (
+            <>
+              <div className='words-question-word'>{flashWord.palavra}</div>
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '20px' }}>
+                <button className='words-btn' onClick={() => speakWord(flashWord)}>
+                  🔊 Ouvir
+                </button>
+                {!flashFlipped && (
+                  <button className='words-btn words-btn-primary' onClick={() => setFlashFlipped(true)}>
+                    Virar cartão
+                  </button>
+                )}
+              </div>
+              {flashFlipped && (
+                <>
+                  <div style={{ fontSize: '20px', marginBottom: '6px' }}>
+                    ({flashWord.leitura}) — <strong>{flashWord.traducao}</strong>
+                  </div>
+                  <div className='words-feedback-dica' style={{ marginBottom: '20px' }}>
+                    💡 {flashWord.dica}
+                  </div>
+                  <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button className='words-btn' onClick={() => answerFlashcard(false)}>
+                      ❌ Ainda não sei
+                    </button>
+                    <button className='words-btn words-btn-primary' onClick={() => answerFlashcard(true)}>
+                      ✅ Já sei
+                    </button>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      ) : (
         <>
           <div className='filter-container'>
             {WORD_THEMES.map(option => {

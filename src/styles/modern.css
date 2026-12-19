@@ -1545,3 +1545,39 @@ div.next-question-overlay{
   border-color: #dd6b20;
   color: white;
 }
+
+
+/* Passo 6: mapa de domínio das palavras */
+.words-progress-map {
+  max-width: 800px;
+  margin: 0 auto var(--space-lg);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.words-mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+}
+
+.words-mastery-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.words-mastery-cell.sem-dados { background-color: var(--bg-tertiary); color: var(--text-tertiary); }
+.words-mastery-cell.aprendendo { background-color: rgba(239, 68, 68, 0.18); }
+.words-mastery-cell.quase { background-color: rgba(245, 158, 11, 0.22); }
+.words-mastery-cell.dominada { background-color: rgba(16, 185, 129, 0.22); }

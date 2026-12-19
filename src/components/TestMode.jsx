@@ -119,11 +119,11 @@ const pickWeightedLetter = (pool, progresso) => {
 
 // Nível de domínio para o mapa de progresso
 const masteryLevel = (stats) => {
-  if (stats.tentativas === 0) return { label: 'sem dados', bg: '#e2e8f0', color: '#4a5568' }
+  if (stats.tentativas === 0) return { label: 'sem dados', bg: 'var(--bg-tertiary)', color: 'var(--text-secondary)' }
   const acc = letterAccuracy(stats)
-  if (acc >= 0.8 && stats.tentativas >= 3) return { label: 'dominada', bg: '#48bb78', color: 'white' }
-  if (acc >= 0.5) return { label: 'quase lá', bg: '#ecc94b', color: '#744210' }
-  return { label: 'aprendendo', bg: '#f56565', color: 'white' }
+  if (acc >= 0.8 && stats.tentativas >= 3) return { label: 'dominada', bg: '#1e3a5f', color: 'white' }
+  if (acc >= 0.5) return { label: 'quase lá', bg: '#f3e5c3', color: '#292524' }
+  return { label: 'aprendendo', bg: '#93000b', color: 'white' }
 }
 
 // Áudio da letra: usa os MP3 de public/assets/audio e, se o arquivo
@@ -513,10 +513,10 @@ export function TestMode() {
 
   const getStreakMessage = () => {
     if (streak === 0) return ''
-    if (streak >= 10) return ' 🔥🔥🔥 Imparável!'
-    if (streak >= 7) return ' 🔥🔥🔥 Incrível!'
-    if (streak >= 5) return ' 🔥🔥 Excelente!'
-    if (streak >= 3) return ' 🔥 Sequência!'
+    if (streak >= 10) return ' — Imparável!'
+    if (streak >= 7) return ' — Incrível!'
+    if (streak >= 5) return ' — Excelente!'
+    if (streak >= 3) return ' — Sequência!'
     return ''
   }
 
@@ -540,7 +540,7 @@ export function TestMode() {
         margin: '0 auto',
         background: 'var(--bg-secondary)',
         borderRadius: '20px',
-        boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+        boxShadow: 'none', border: '1px solid var(--border-color)',
         overflow: 'hidden'
       }}>
         {/* Header */}
@@ -549,37 +549,35 @@ export function TestMode() {
           padding: '30px',
           color: 'var(--text-primary)'
         }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <div className='test-header' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
             <h2 style={{ margin: 0, fontSize: '28px', fontWeight: '700' }}>
               Teste de Alfabeto
             </h2>
-            <div style={{ display: 'flex', gap: '10px' }}>
+            <div className='test-actions' style={{ display: 'flex', gap: '10px' }}>
               <button
                 onClick={() => setShowProgress(!showProgress)}
                 style={{
-                  background: 'rgba(255,255,255,0.2)',
-                  border: 'none',
+                  background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)',
                   borderRadius: '10px',
                   padding: '10px 14px',
                   cursor: 'pointer',
-                  color: 'white',
+                  color: 'var(--text-primary)',
                   fontWeight: '600',
                   fontSize: '14px'
                 }}
                 title="Meu progresso"
                 aria-label="Mostrar meu progresso salvo"
               >
-                📊 Meu progresso
+                <span className='material-symbols-outlined' aria-hidden='true'>bar_chart</span> Meu progresso
               </button>
               <button
                 onClick={() => setShowSettings(!showSettings)}
                 style={{
-                  background: 'rgba(255,255,255,0.2)',
-                  border: 'none',
+                  background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)',
                   borderRadius: '10px',
                   padding: '10px',
                   cursor: 'pointer',
-                  color: 'white',
+                  color: 'var(--text-primary)',
                   display: 'flex',
                   alignItems: 'center'
                 }}
@@ -591,12 +589,11 @@ export function TestMode() {
               <button
                 onClick={handleReset}
                 style={{
-                  background: 'rgba(255,255,255,0.2)',
-                  border: 'none',
+                  background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)',
                   borderRadius: '10px',
                   padding: '10px',
                   cursor: 'pointer',
-                  color: 'white',
+                  color: 'var(--text-primary)',
                   display: 'flex',
                   alignItems: 'center'
                 }}
@@ -609,9 +606,9 @@ export function TestMode() {
           </div>
 
           {/* Stats Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '15px' }}>
+          <div className='test-stats' style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '15px' }}>
             <div style={{
-              background: 'rgba(255,255,255,0.2)',
+              background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)',
               borderRadius: '12px',
               padding: '15px',
               backdropFilter: 'blur(10px)'
@@ -629,7 +626,7 @@ export function TestMode() {
             </div>
 
             <div style={{
-              background: 'rgba(255,255,255,0.2)',
+              background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)',
               borderRadius: '12px',
               padding: '15px',
               backdropFilter: 'blur(10px)'
@@ -639,7 +636,7 @@ export function TestMode() {
                 <span style={{ fontSize: '12px', opacity: 0.9 }}>Sequência</span>
               </div>
               <div style={{ fontSize: '24px', fontWeight: '700' }}>
-                {streak} {streak >= 3 && '🔥'}
+                {streak}
               </div>
               <div style={{ fontSize: '14px', opacity: 0.9 }}>
                 Máximo: {maxStreak}
@@ -647,7 +644,7 @@ export function TestMode() {
             </div>
 
             <div style={{
-              background: 'rgba(255,255,255,0.2)',
+              background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)',
               borderRadius: '12px',
               padding: '15px',
               backdropFilter: 'blur(10px)'
@@ -666,7 +663,7 @@ export function TestMode() {
 
             {recentAccuracy !== null && (
               <div style={{
-                background: 'rgba(255,255,255,0.2)',
+                background: 'var(--bg-tertiary)', border: '1px solid var(--border-color)',
                 borderRadius: '12px',
                 padding: '15px',
                 backdropFilter: 'blur(10px)'
@@ -690,12 +687,12 @@ export function TestMode() {
         {showProgress && (
           <div style={{
             padding: '20px',
-            background: '#f8f9fa',
-            color: '#1a202c',
-            borderBottom: '1px solid #e9ecef'
+            background: 'var(--bg-tertiary)',
+            color: 'var(--text-primary)',
+            borderBottom: '1px solid var(--border-color)', borderTop: '1px solid var(--border-color)'
           }}>
             <h3 style={{ marginTop: 0, marginBottom: '5px' }}>Meu progresso</h3>
-            <p style={{ marginTop: 0, fontSize: '14px', color: '#4a5568' }}>
+            <p style={{ marginTop: 0, fontSize: '15px', color: 'var(--text-primary)', opacity: 0.85 }}>
               Salvo neste navegador. Letras que você mais erra aparecem mais no quiz.
             </p>
             <div style={{
@@ -725,18 +722,18 @@ export function TestMode() {
                       textAlign: 'center'
                     }}
                   >
-                    <div style={{ fontSize: '20px', fontWeight: '700' }}>
+                    <div style={{ fontSize: '20px', fontWeight: '700', fontFamily: 'var(--font-serif)' }}>
                       {letter.maiuscula} {letter.minuscula}
                     </div>
-                    <div style={{ fontSize: '11px' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '600' }}>
                       {stats.tentativas > 0 ? `${Math.round(acc * 100)}%` : '—'}
                     </div>
                   </div>
                 )
               })}
             </div>
-            <div style={{ fontSize: '13px', color: '#4a5568', marginBottom: '15px' }}>
-              🟢 dominada (80%+ em 3+ tentativas) · 🟡 quase lá · 🔴 aprendendo · ⚪ sem dados
+            <div style={{ fontSize: '14px', color: 'var(--text-primary)', marginBottom: '15px', lineHeight: 1.7 }}>
+              <span style={{ color: '#7d9bbd', fontSize: '16px' }}>●</span> dominada (80%+ em 3+ tentativas) · <span style={{ color: '#e8c87a', fontSize: '16px' }}>●</span> quase lá · <span style={{ color: '#ff8a80', fontSize: '16px' }}>●</span> aprendendo · <span style={{ color: '#d6d1c7', fontSize: '16px' }}>●</span> sem dados
             </div>
             {progresso.sessoes.length > 0 && (
               <div style={{ marginBottom: '15px' }}>
@@ -760,7 +757,7 @@ export function TestMode() {
                   onClick={handleClearProgress}
                   style={{
                     padding: '8px 16px', borderRadius: '8px', border: 'none',
-                    background: '#e53e3e', color: 'white', cursor: 'pointer', fontWeight: '700'
+                    background: 'var(--accent-500)', color: 'white', cursor: 'pointer', fontWeight: '700'
                   }}
                 >
                   Sim, apagar
@@ -769,8 +766,8 @@ export function TestMode() {
                   onClick={() => setConfirmClear(false)}
                   style={{
                     padding: '8px 16px', borderRadius: '8px',
-                    border: '2px solid #cbd5e0', background: 'white',
-                    color: '#2d3748', cursor: 'pointer', fontWeight: '600'
+                    border: '1px solid var(--border-color)', background: 'var(--bg-secondary)',
+                    color: 'var(--text-primary)', cursor: 'pointer', fontWeight: '600'
                   }}
                 >
                   Cancelar
@@ -781,8 +778,8 @@ export function TestMode() {
                 onClick={() => setConfirmClear(true)}
                 style={{
                   padding: '8px 16px', borderRadius: '8px',
-                  border: '2px solid #cbd5e0', background: 'white',
-                  color: '#4a5568', cursor: 'pointer', fontWeight: '600', fontSize: '13px'
+                  border: '1px solid var(--border-color)', background: 'var(--bg-secondary)',
+                  color: 'var(--text-secondary)', cursor: 'pointer', fontWeight: '600', fontSize: '13px'
                 }}
               >
                 Apagar progresso salvo
@@ -795,11 +792,11 @@ export function TestMode() {
         {showSettings && (
           <div style={{
             padding: '20px',
-            background: '#f8f9fa',
+            background: 'var(--bg-tertiary)',
             // Texto escuro: sem isto ele herdava o branco do tema
             // escuro e sumia no fundo claro do painel
-            color: '#1a202c',
-            borderBottom: '1px solid #e9ecef'
+            color: 'var(--text-primary)',
+            borderBottom: '1px solid var(--border-color)', borderTop: '1px solid var(--border-color)'
           }}>
             <h3 style={{ marginTop: 0, marginBottom: '15px' }}>Configurações</h3>
             
@@ -816,9 +813,9 @@ export function TestMode() {
                       padding: '10px 20px',
                       borderRadius: '8px',
                       border: '2px solid',
-                      borderColor: difficulty === key ? '#667eea' : '#dee2e6',
-                      background: difficulty === key ? '#667eea' : 'white',
-                      color: difficulty === key ? 'white' : '#495057',
+                      borderColor: difficulty === key ? 'var(--primary-600)' : 'var(--border-color)',
+                      background: difficulty === key ? 'var(--primary-600)' : 'var(--bg-secondary)',
+                      color: difficulty === key ? 'white' : 'var(--text-primary)',
                       cursor: 'pointer',
                       fontWeight: '600',
                       fontSize: '14px'
@@ -843,12 +840,13 @@ export function TestMode() {
                       alignItems: 'center',
                       gap: '6px',
                       padding: '8px 12px',
-                      background: enabledTypes.includes(type.id) ? '#e7f3ff' : '#f8f9fa',
+                      background: enabledTypes.includes(type.id) ? 'var(--primary-100)' : 'var(--bg-secondary)',
                       borderRadius: '6px',
                       cursor: 'pointer',
                       fontSize: '13px',
                       border: '2px solid',
-                      borderColor: enabledTypes.includes(type.id) ? '#667eea' : '#dee2e6'
+                      borderColor: enabledTypes.includes(type.id) ? 'var(--primary-600)' : 'var(--border-color)',
+                      color: enabledTypes.includes(type.id) ? '#162c48' : 'var(--text-primary)'
                     }}
                   >
                     <input
@@ -875,7 +873,7 @@ export function TestMode() {
         {(phase === 'resumo' || phase === 'revisao-resumo') ? (
           <div style={{ padding: '40px', textAlign: 'center' }}>
             <div style={{ fontSize: '48px', marginBottom: '10px' }}>
-              {phase === 'resumo' ? '🎉' : '🔁'}
+              <span className='material-symbols-outlined' aria-hidden='true' style={{ fontSize: '40px', color: 'var(--accent-500)' }}>{phase === 'resumo' ? 'celebration' : 'replay'}</span>
             </div>
             <h3 style={{ fontSize: '26px', fontWeight: '700', margin: '0 0 10px' }}>
               {phase === 'resumo' ? 'Sessão completa!' : 'Revisão completa!'}
@@ -885,7 +883,7 @@ export function TestMode() {
                 ? `${score} de ${totalQuestions} acertos (${accuracy}%)`
                 : `${reviewCorrect} de ${reviewQueue.length} acertos na revisão`}
             </p>
-            <p style={{ color: '#4a5568', margin: '0 0 25px' }}>
+            <p style={{ color: 'var(--text-secondary)', margin: '0 0 25px' }}>
               {phase === 'resumo'
                 ? (accuracy >= 90 ? 'Quase perfeito. As letras que faltam são as que vão aparecer mais.'
                   : accuracy >= 70 ? 'Bom ritmo. Revisar os erros agora fixa o que escapou.'
@@ -906,7 +904,7 @@ export function TestMode() {
                       <li key={minuscula} style={{ marginBottom: '6px' }}>
                         <strong>{letter.maiuscula} {letter.minuscula}</strong>
                         {' '}— "{letter.pronuncia}" · {letter.exemplo}
-                        {letter.dica ? ` · 💡 ${letter.dica}` : ''}
+                        {letter.dica ? ` · ${letter.dica}` : ''}
                       </li>
                     )
                   })}
@@ -919,7 +917,7 @@ export function TestMode() {
                   onClick={() => startReview(sessionErrors)}
                   style={{
                     padding: '14px 28px', fontSize: '17px', fontWeight: '700',
-                    borderRadius: '12px', border: 'none', background: '#dd6b20',
+                    borderRadius: '12px', border: 'none', background: 'var(--accent-500)',
                     color: 'white', cursor: 'pointer'
                   }}
                 >
@@ -931,7 +929,7 @@ export function TestMode() {
                   onClick={() => startReview(reviewErrors)}
                   style={{
                     padding: '14px 28px', fontSize: '17px', fontWeight: '700',
-                    borderRadius: '12px', border: 'none', background: '#dd6b20',
+                    borderRadius: '12px', border: 'none', background: 'var(--accent-500)',
                     color: 'white', cursor: 'pointer'
                   }}
                 >
@@ -942,7 +940,7 @@ export function TestMode() {
                 onClick={startSession}
                 style={{
                   padding: '14px 28px', fontSize: '17px', fontWeight: '700',
-                  borderRadius: '12px', border: 'none', background: '#2563eb',
+                  borderRadius: '12px', border: 'none', background: 'var(--primary-600)',
                   color: 'white', cursor: 'pointer'
                 }}
               >
@@ -954,7 +952,7 @@ export function TestMode() {
         <div style={{ padding: '40px' }}>
           {phase === 'sessao' && (
             <div style={{ marginBottom: '25px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#4a5568', marginBottom: '6px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '6px' }}>
                 <span>Sessão de {SESSION_SIZE} perguntas</span>
                 <span>{totalQuestions}/{SESSION_SIZE} respondidas</span>
               </div>
@@ -964,12 +962,12 @@ export function TestMode() {
                 aria-valuemin={0}
                 aria-valuemax={SESSION_SIZE}
                 aria-label="Progresso da sessão"
-                style={{ height: '10px', background: '#e2e8f0', borderRadius: '999px', overflow: 'hidden' }}
+                style={{ height: '10px', background: 'var(--border-color)', borderRadius: '999px', overflow: 'hidden' }}
               >
                 <div style={{
                   height: '100%',
                   width: `${(totalQuestions / SESSION_SIZE) * 100}%`,
-                  background: '#48bb78',
+                  background: 'var(--accent-500)',
                   transition: 'width 0.3s ease'
                 }} />
               </div>
@@ -977,8 +975,8 @@ export function TestMode() {
           )}
           {phase === 'revisao' && (
             <div style={{
-              marginBottom: '25px', padding: '12px 16px', background: '#feebc8',
-              color: '#7b341e', borderRadius: '10px', fontWeight: '600', textAlign: 'center'
+              marginBottom: '25px', padding: '12px 16px', background: 'var(--bg-tertiary)',
+              color: 'var(--text-primary)', borderRadius: '10px', fontWeight: '600', textAlign: 'center'
             }}>
               🔁 Revisão de erros — letra {reviewIndex + 1} de {reviewQueue.length}
             </div>
@@ -1001,9 +999,9 @@ export function TestMode() {
               <div style={{
                 fontSize: '32px',
                 fontWeight: '700',
-                color: 'var(--primary-600)',
+                color: 'var(--text-primary)',
                 padding: '20px',
-                background: '#f7fafc',
+                background: 'var(--bg-tertiary)',
                 borderRadius: '12px',
                 display: 'inline-block'
               }}>
@@ -1022,12 +1020,12 @@ export function TestMode() {
                     fontWeight: '700',
                     borderRadius: '12px',
                     border: 'none',
-                    background: '#2563eb',
+                    background: 'var(--primary-600)',
                     color: 'white',
                     cursor: 'pointer'
                   }}
                 >
-                  🔊 Ouvir o som
+                  <span className='material-symbols-outlined' aria-hidden='true'>volume_up</span> Ouvir o som
                 </button>
                 <button
                   type="button"
@@ -1038,9 +1036,9 @@ export function TestMode() {
                     fontSize: '18px',
                     fontWeight: '700',
                     borderRadius: '12px',
-                    border: '3px solid #2563eb',
-                    background: 'white',
-                    color: '#2563eb',
+                    border: '2px solid var(--primary-600)',
+                    background: 'var(--bg-secondary)',
+                    color: 'var(--primary-500)',
                     cursor: 'pointer'
                   }}
                 >
@@ -1058,27 +1056,27 @@ export function TestMode() {
             marginBottom: '30px'
           }}>
             {currentQuestion?.options.map((option, index) => {
-              let bgColor = 'white'
-              let borderColor = '#e2e8f0'
-              let textColor = '#2d3748'
+              let bgColor = 'var(--bg-secondary)'
+              let borderColor = 'var(--border-color)'
+              let textColor = 'var(--text-primary)'
               let transform = 'scale(1)'
-              let boxShadow = '0 2px 8px rgba(0,0,0,0.1)'
+              let boxShadow = 'none'
 
               if (showFeedback) {
                 if (index === currentQuestion.correctIndex) {
-                  bgColor = '#48bb78'
-                  borderColor = '#48bb78'
+                  bgColor = '#15803d'
+                  borderColor = '#15803d'
                   textColor = 'white'
                   transform = 'scale(1.05)'
-                  boxShadow = '0 10px 30px rgba(72, 187, 120, 0.4)'
+                  boxShadow = 'none'
                 } else if (index === selectedOption) {
-                  bgColor = '#f56565'
-                  borderColor = '#f56565'
+                  bgColor = 'var(--accent-500)'
+                  borderColor = 'var(--accent-500)'
                   textColor = 'white'
                 } else {
-                  bgColor = '#f7fafc'
-                  borderColor = '#e2e8f0'
-                  textColor = '#a0aec0'
+                  bgColor = 'var(--bg-tertiary)'
+                  borderColor = 'var(--border-color)'
+                  textColor = 'var(--text-tertiary)'
                 }
               }
 
@@ -1114,13 +1112,13 @@ export function TestMode() {
                         fontSize: '15px',
                         fontWeight: '600',
                         borderRadius: '10px',
-                        border: '2px solid #2563eb',
-                        background: 'white',
-                        color: '#2563eb',
+                        border: '1px solid var(--primary-600)',
+                        background: 'var(--bg-secondary)',
+                        color: 'var(--primary-500)',
                         cursor: 'pointer'
                       }}
                     >
-                      🔊 Ouvir
+                      <span className='material-symbols-outlined' aria-hidden='true'>volume_up</span> Ouvir
                     </button>
                   )}
                 </div>
@@ -1131,8 +1129,8 @@ export function TestMode() {
           {/* Feedback */}
           {showFeedback && currentQuestion && (
             <div role="status" aria-live="polite" style={{
-              background: selectedOption === currentQuestion.correctIndex ? '#f0fff4' : '#fff5f5',
-              border: `2px solid ${selectedOption === currentQuestion.correctIndex ? '#48bb78' : '#f56565'}`,
+              background: 'var(--bg-tertiary)',
+              border: `1px solid ${selectedOption === currentQuestion.correctIndex ? '#15803d' : 'var(--accent-500)'}`,
               borderRadius: '12px',
               padding: '25px',
               marginBottom: '20px',
@@ -1141,19 +1139,19 @@ export function TestMode() {
               <div style={{
                 fontSize: '20px',
                 fontWeight: '700',
-                color: selectedOption === currentQuestion.correctIndex ? '#22543d' : '#742a2a',
+                color: 'var(--text-primary)',
                 marginBottom: '15px'
               }}>
                 {selectedOption === currentQuestion.correctIndex
-                  ? `✅ Correto!${getStreakMessage()}`
-                  : '❌ Incorreto!'}
+                  ? `Correto!${getStreakMessage()}`
+                  : 'Quase!'}
               </div>
               
               <div style={{
-                background: 'white',
+                background: 'var(--bg-secondary)',
                 // Texto escuro: sem isto ele herdava o branco do tema
                 // escuro e sumia no fundo branco da caixa
-                color: '#1a202c',
+                color: 'var(--text-primary)',
                 borderRadius: '8px',
                 padding: '15px'
               }}>
@@ -1164,7 +1162,7 @@ export function TestMode() {
                   </strong>
                   {' '}- Pronúncia: <strong>"{currentQuestion.correctLetter.pronuncia}"</strong>
                 </div>
-                <div style={{ fontSize: '16px', color: '#4a5568' }}>
+                <div style={{ fontSize: '16px', color: 'var(--text-secondary)' }}>
                   Exemplo: {currentQuestion.correctLetter.exemplo}
                 </div>
                 {selectedOption !== currentQuestion.correctIndex && (
@@ -1182,12 +1180,12 @@ export function TestMode() {
                   <div style={{
                     marginTop: '10px',
                     padding: '10px',
-                    background: '#edf2f7',
+                    background: 'var(--bg-tertiary)',
                     borderRadius: '6px',
                     fontSize: '14px',
-                    color: '#2d3748'
+                    color: 'var(--text-primary)'
                   }}>
-                    💡 {currentQuestion.correctLetter.dica || currentQuestion.correctLetter.observacao}
+                    <span className='material-symbols-outlined' aria-hidden='true'>lightbulb</span> {currentQuestion.correctLetter.dica || currentQuestion.correctLetter.observacao}
                   </div>
                 )}
               </div>

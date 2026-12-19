@@ -2560,3 +2560,155 @@ div.next-question-overlay{
 .header-brand:hover .header-logo {
   transform: rotate(-4deg) scale(1.05);
 }
+
+
+/* Trato da página de teste no Papel Editorial Eslavo */
+.test-container h2,
+.test-container h3 {
+  font-family: var(--font-serif);
+}
+
+.test-container .option-btn {
+  font-family: var(--font-serif);
+  border-width: 1px;
+  box-shadow: none;
+}
+
+.test-container .option-btn:hover:not(:disabled) {
+  border-color: var(--accent-500);
+  box-shadow: 0 10px 24px rgba(41, 37, 36, 0.08);
+}
+
+.test-container .question-box {
+  box-shadow: none;
+}
+
+.next-question-btn {
+  background-color: var(--accent-500);
+  border-radius: 8px;
+  box-shadow: none;
+  padding: var(--space-md) var(--space-xl);
+}
+
+.next-question-btn:hover {
+  background-color: var(--accent-600);
+  box-shadow: none;
+}
+
+/* Menu mobile: painel retangular, sem oval */
+@media (max-width: 640px) {
+  .mode-selector.menu-open {
+    border-radius: 16px;
+    padding: 10px;
+  }
+
+  .mode-selector.menu-open .mode-btn {
+    width: 100%;
+    justify-content: flex-start;
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+}
+
+/* Teclado do ditado no mobile: teclas maiores, largura total */
+@media (max-width: 640px) {
+  .cyrillic-keyboard {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .keyboard-row {
+    gap: 4px;
+    width: 100%;
+  }
+
+  .keyboard-key {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 54px;
+    font-size: 20px;
+    padding: 0;
+  }
+
+  .keyboard-key.wide {
+    flex: 1.6 1 0;
+    font-size: 16px;
+  }
+}
+
+/* Flashcard do Praticar no mobile: altura que comporta a dica */
+@media (max-width: 640px) {
+  .card-inner {
+    height: 25rem;
+  }
+
+  .card-face {
+    padding: var(--space-lg);
+    justify-content: flex-start;
+  }
+
+  .card-letter {
+    font-size: 3.5rem;
+    margin-bottom: var(--space-md);
+  }
+
+  .hint-box {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+
+  .card-controls {
+    margin-top: var(--space-md);
+  }
+}
+
+/* Testar no mobile: título, ações e estatísticas alinhados */
+@media (max-width: 640px) {
+  .test-header {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 14px;
+  }
+
+  .test-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .test-stats {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .test-stats > div {
+    padding: 10px !important;
+    min-width: 0;
+  }
+
+  .test-stats span {
+    font-size: 11px !important;
+  }
+}
+
+/* Testar mobile: números que cabem e ações numa linha */
+@media (max-width: 640px) {
+  .test-actions {
+    flex-wrap: nowrap;
+  }
+
+  .test-actions button:first-child {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .test-stats > div > div:nth-child(2) {
+    font-size: clamp(17px, 5.5vw, 24px) !important;
+    overflow-wrap: anywhere;
+  }
+
+  .test-stats > div > div:last-child {
+    font-size: 12px !important;
+    line-height: 1.45;
+  }
+}

@@ -160,7 +160,7 @@ export function DictationMode() {
               🔊 Ouvir a palavra
             </button>
             <button className='words-btn' onClick={() => playWord(current, 0.65)}>
-              🐢 Ouvir devagar
+              Ouvir devagar
             </button>
             {!checked && (
               <button

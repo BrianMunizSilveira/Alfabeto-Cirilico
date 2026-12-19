@@ -153,7 +153,7 @@ export function PhrasesMode() {
                   🔊 Ouvir a frase
                 </button>
                 <button className='words-btn' onClick={() => play(phrase.id, 0.7)}>
-                  🐢 Ouvir devagar
+                  Ouvir devagar
                 </button>
               </div>
             </>

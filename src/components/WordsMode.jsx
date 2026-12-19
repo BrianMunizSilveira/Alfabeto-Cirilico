@@ -369,7 +369,7 @@ export function WordsMode() {
                   🔊 Ouvir a palavra
                 </button>
                 <button className='words-btn' onClick={() => playWord(question.word, 0.6)}>
-                  🐢 Ouvir devagar
+                  Ouvir devagar
                 </button>
               </div>
             </>

@@ -1,140 +1,78 @@
-# 📘 Alfabeto Cirílico: Guia Interativo
+# Aprenda Cirílico — Алфавит Русский
 
-![Status Concluído](https://img.shields.io/badge/Status-Desenvolvimento-brightgreen) ![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow)  
+![Status](https://img.shields.io/badge/Status-Em%20desenvolvimento-brightgreen) ![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow)
 
-Um projeto interativo para aprender o alfabeto cirílico de forma prática e visual. Ideal para estudantes de línguas eslavas (russo, ucraniano, búlgaro etc.) — com flashcards, áudio e um modo de quiz.
+Plataforma interativa para brasileiros aprenderem russo do zero, começando pelo alfabeto cirílico: pronúncia aproximada em português, falsas amigas sinalizadas, áudio em todas as etapas e progresso salvo no navegador — sem conta e sem servidor.
 
----
+**Site:** https://alfabeto-cirilico.vercel.app/
 
-## 📋 Tabela de Conteúdos
+## Por que existe
 
-- [Sobre o Projeto](#-sobre-o-projeto)  
-- [Funcionalidades](#-funcionalidades)  
-- [Tecnologias Utilizadas](#-tecnologias-utilizadas)  
-- [Como Executar](#-como-executar)  
-- [Estrutura do Projeto](#-estrutura-do-projeto)  
-- [Contribuição](#-contribui%C3%A7%C3%A3o)  
-- [Licença](#-licen%C3%A7a)  
-- [Contato](#-contato)  
+Criei esta página porque queria aprender russo e não conhecia ninguém que falasse a língua para me ensinar. Ela é a minha ferramenta de estudo: cada modo nasceu de uma necessidade real de quem está aprendendo, e o conteúdo segue a ordem natural de quem sai do alfabeto para as primeiras conversas.
 
----
+## Modos de estudo
 
-## 🚀 Sobre o Projeto
+- **Início** — tela inicial com seu progresso real: letras dominadas, palavras estudadas, exercícios de frase e sequência de dias, além da trilha recomendada
+- **Aprender** — as 33 letras com pronúncia em português, dica, exemplo com leitura e tradução, áudio e filtros honestos (iguais ao latim, falsas amigas, vogais, consoantes, sinais)
+- **Praticar** — flashcards com dica e áudio da letra
+- **Testar** — quiz de sessão com 20 perguntas, tipos variados (incluindo ouvir o som), feedback explicativo, mapa de domínio das letras e revisão só dos erros
+- **Palavras** — 200 palavras por tema com leitura em português, tradução, dica de leitura e áudio; flashcards, quiz de leitura e mapa de domínio
+- **Frases** — 30 frases do dia a dia com nota gramatical, exercícios de montar frase e completar lacuna, e mini-diálogos com áudio fala a fala
+- **Ditado** — ouça a palavra e escreva em cirílico no teclado virtual ЙЦУКЕН, com correção letra a letra e revisão espaçada
 
-Este projeto foi criado para facilitar o aprendizado do alfabeto cirílico russo através de uma interface simples e responsiva. Cada letra apresenta forma maiúscula/minúscula, transliteração, pronúncia e exemplos — além de áudio quando disponível.
+## Destaques
 
-Dados das letras: veja [`alphabetData`](src/data/alphabetData.js). A aplicação principal está em [`App`](src/App.js) e a entrada em [`index.js`](src/index.js).
+- Pronúncia pensada para brasileiros: Ж = j, Ш = ch, Ч = tch, Х = rr, Ю = iú, Я = iá
+- Falsas amigas em destaque: В = v, Н = n, Р = r, С = s, Х = rr, У = u
+- Progresso salvo no navegador (`localStorage`): domínio por letra e por palavra, sessões, revisão espaçada
+- Tema claro/escuro que segue a preferência do sistema, com botão para forçar
+- Identidade visual Papel Editorial Eslavo: papel quente, vermelho eslavo, azul-marinho e serifada nos glifos
+- Acessibilidade: foco visível no teclado, feedback anunciado para leitor de tela, alvos de toque de 44px e `prefers-reduced-motion` respeitado
+- Responsivo, com menu hamburger, feedback em modal no celular e ajustes próprios para mobile
 
----
+## Tecnologias
 
-## ✨ Funcionalidades
+- React (Create React App) com componentes em `src/components/`
+- CSS próprio em `src/styles/modern.css`, sem biblioteca de UI
+- Fontes Geologica, PT Serif e Azeret Mono; ícones Material Symbols
+- Áudios MP3 gerados localmente com voz russa sintetizada (Piper)
+- Deploy na Vercel
 
-- Visualização por flashcards com frente/verso (`LearningMode`) — veja o componente [`LearningMode`](src/components/LearningMode.jsx).  
-- Modo prática com flip card e navegação (`PracticeMode`) — veja [`PracticeMode`](src/components/PracticeMode.jsx).  
-- Modo teste/quiz com pontuação (`TestMode`) — veja [`TestMode`](src/components/TestMode.jsx).  
-- Reprodução de áudio das letras (arquivos em [public/assets/audio](public/assets/audio)).  
-- Filtros, modo aleatório e fallback TTS quando o MP3 não estiver disponível.  
-- Design responsivo e atenção à acessibilidade.
+## Como executar
 
-Componentes principais: [`AlphabetCard`](src/components/AlphabetCard.jsx), [`Header`](src/components/Header.jsx), [`Footer`](src/components/Footer.jsx).
-
----
-
-## 🛠 Tecnologias Utilizadas
-
-- Frontend: HTML5, CSS3, JavaScript (ES6+)  
-- Biblioteca: React (componentes em `src/components/`)  
-- Build / scripts: [`package.json`](package.json) (`react-scripts`)  
-- Áudio: arquivos MP3 em [public/assets/audio](public/assets/audio)
-
-Arquivos importantes:
-- [src/App.js](src/App.js) — componente principal  
-- [src/index.js](src/index.js) — ponto de entrada  
-- [src/data/alphabetData.js](src/data/alphabetData.js) — dados do alfabeto  
-- [public/index.html](public/index.html) — HTML base
-
----
-
-## 📂 Como Executar
-
-Pré-requisitos:
-- Node.js v14+  
-- npm ou yarn  
-- Git (opcional)
-
-Passos rápidos:
-
-1. Clone o repositório:
+Pré-requisitos: Node.js 18+ e npm.
 
 ```bash
-git clone https://github.com/seu-usuario/alfabeto-cirilico.git
-cd alfabeto-cirilico
-```
-
-2. Instale as dependências:
-
-```bash
+git clone https://github.com/BrianMunizSilveira/Alfabeto-Cirilico.git
+cd Alfabeto-Cirilico
 npm install
-# ou
-yarn install
+npm start
 ```
 
-3. Execute o projeto:
+O projeto abre em `http://localhost:3000`. Para gerar a versão de produção:
 
 ```bash
-npm start
-# ou
-yarn start
+npm run build
 ```
 
-O projeto será iniciado em `http://localhost:3000`.
-
----
-
-## 📁 Estrutura do Projeto
+## Estrutura
 
 ```
-alfabeto-cirilico/
-├── public/
-│   ├── assets/
-│   │   └── audio/         # Arquivos de áudio das letras
-│   ├── index.html         # HTML base
-│   └── ...
-├── src/
-│   ├── components/        # Componentes React
-│   │   ├── AlphabetCard.jsx
-│   │   ├── Footer.jsx
-│   │   ├── Header.jsx
-│   │   ├── LearningMode.jsx
-│   │   ├── PracticeMode.jsx
-│   │   └── TestMode.jsx
-│   ├── data/
-│   │   └── alphabetData.js # Dados do alfabeto
-│   ├── App.js             # Componente principal
-│   └── index.js           # Ponto de entrada
-├── .gitignore
-├── package.json
-└── README.md
+public/
+  assets/audio/        # MP3 das letras, palavras e frases
+  index.html
+src/
+  components/          # HomeMode, LearningMode, PracticeMode, TestMode,
+                       # WordsMode, PhrasesMode, DictationMode, Header, Footer
+  data/                # alphabetData, wordsData, phrasesData
+  styles/modern.css
+  App.js
 ```
 
----
+## Licença
 
-## 🤝 Contribuição
+MIT — veja [LICENSE](LICENSE).
 
-Contribuições são bem-vindas! Sinta-se à vontade para enviar um pull request ou abrir uma issue para discutirmos melhorias.
+## Contato
 
----
-
-## 📜 Licença
-
-Este projeto está licenciado sob a Licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
-
----
-
-## 📫 Contato
-
-Para dúvidas ou sugestões, entre em contato:
-
-- Brian Muniz - [brian.muniz.silveira@gmail.com](mailto:brian.muniz.silveira@gmail.com)  
-- GitHub: [Brian Muniz Silveira](https://github.com/BrianMunizSilveira)  
-
+Brian Muniz Silveira — [GitHub](https://github.com/BrianMunizSilveira) · [LinkedIn](https://www.linkedin.com/in/brian-muniz-silveira/)

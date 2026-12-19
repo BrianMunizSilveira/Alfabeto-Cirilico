@@ -73,7 +73,6 @@ const getDisplay = (letter, type) => {
 }
 
 const generateIncorrectOptions = (correctLetter, type, allLetters, numOptions = 3) => {
-  const incorrectOptions = []
   const filteredLetters = allLetters.filter(letter => {
     if (letter === correctLetter) return false
     if (type.includes('pronuncia') || type.includes('som')) {

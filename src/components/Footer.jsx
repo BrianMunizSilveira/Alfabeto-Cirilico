@@ -39,12 +39,17 @@ export function Footer({ onNavigate }) {
       name: 'Palavras',
       icon: '🗣️',
       mode: 'palavras'
+    },
+    {
+      name: 'Frases',
+      icon: '💬',
+      mode: 'frases'
     }
   ], [])
 
   const stats = useMemo(() => [
     { label: '33 Letras', value: 'Alfabeto Completo' },
-    { label: '4 Modos', value: 'de Aprendizado' },
+    { label: '5 Modos', value: 'de Aprendizado' },
     { label: '100%', value: 'Gratuito' }
   ], [])
 

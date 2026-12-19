@@ -1713,3 +1713,100 @@ div.next-question-overlay{
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Passo 7: frases e diálogos */
+.phrase-card-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary-600);
+}
+
+.dark .phrase-card-text {
+  color: var(--primary-400);
+}
+
+.phrase-built {
+  min-height: 64px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+  background-color: var(--bg-tertiary);
+  border: 2px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.phrase-placeholder {
+  color: var(--text-tertiary);
+}
+
+.phrase-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: var(--space-lg);
+}
+
+.phrase-token {
+  min-height: 44px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+  border: 2px solid var(--primary-400);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.phrase-token.picked {
+  background-color: var(--primary-600);
+  border-color: var(--primary-600);
+  color: white;
+}
+
+.dialogue {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.dialogue-line {
+  display: flex;
+}
+
+.dialogue-line.right {
+  justify-content: flex-end;
+}
+
+.dialogue-bubble {
+  max-width: 85%;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: var(--space-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.dialogue-line.right .dialogue-bubble {
+  background-color: var(--primary-50);
+}
+
+.dark .dialogue-line.right .dialogue-bubble {
+  background-color: var(--primary-950);
+}
+
+.dialogue-phrase {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 1.1rem;
+  flex-wrap: wrap;
+}

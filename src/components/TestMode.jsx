@@ -55,6 +55,77 @@ const DIFFICULTY_LEVELS = {
   dificil: { options: 5, label: 'Difícil' }
 }
 
+// ---- Passo 3: progresso que acumula ----
+// Tudo fica salvo no navegador (localStorage), sem conta e sem servidor:
+// acertos e erros por letra, total geral, melhor sequência, últimas
+// sessões e as preferências de dificuldade/tipos de pergunta.
+const STORAGE_KEY = 'aprenda-cirilico-progresso-v1'
+const SESSION_SIZE = 20
+
+const emptyProgress = () => ({
+  letras: {},
+  totalRespondidas: 0,
+  totalAcertos: 0,
+  melhorSequencia: 0,
+  sessoes: []
+})
+
+const loadStored = () => {
+  const fallback = {
+    progresso: emptyProgress(),
+    difficulty: 'medio',
+    enabledTypes: QUESTION_TYPES.map(t => t.id)
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return fallback
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return fallback
+    return {
+      progresso: { ...emptyProgress(), ...(parsed.progresso || {}) },
+      difficulty: DIFFICULTY_LEVELS[parsed.difficulty] ? parsed.difficulty : 'medio',
+      enabledTypes: Array.isArray(parsed.enabledTypes) && parsed.enabledTypes.length > 0
+        ? parsed.enabledTypes.filter(id => QUESTION_TYPES.some(t => t.id === id))
+        : fallback.enabledTypes
+    }
+  } catch (e) {
+    return fallback
+  }
+}
+
+const letterStats = (progresso, letter) =>
+  progresso.letras[letter.minuscula] || { tentativas: 0, acertos: 0 }
+
+const letterAccuracy = (stats) =>
+  stats.tentativas > 0 ? stats.acertos / stats.tentativas : null
+
+// Sorteio ponderado: letra nunca vista e letra que você mais erra
+// aparecem mais; letra dominada aparece menos, mas nunca some de vez
+const pickWeightedLetter = (pool, progresso) => {
+  const weights = pool.map(letter => {
+    const stats = letterStats(progresso, letter)
+    if (stats.tentativas === 0) return 3
+    const acc = letterAccuracy(stats)
+    return 1 + (1 - acc) * 3 + (stats.tentativas < 3 ? 1 : 0)
+  })
+  const total = weights.reduce((sum, w) => sum + w, 0)
+  let random = Math.random() * total
+  for (let i = 0; i < pool.length; i++) {
+    random -= weights[i]
+    if (random <= 0) return pool[i]
+  }
+  return pool[pool.length - 1]
+}
+
+// Nível de domínio para o mapa de progresso
+const masteryLevel = (stats) => {
+  if (stats.tentativas === 0) return { label: 'sem dados', bg: '#e2e8f0', color: '#4a5568' }
+  const acc = letterAccuracy(stats)
+  if (acc >= 0.8 && stats.tentativas >= 3) return { label: 'dominada', bg: '#48bb78', color: 'white' }
+  if (acc >= 0.5) return { label: 'quase lá', bg: '#ecc94b', color: '#744210' }
+  return { label: 'aprendendo', bg: '#f56565', color: 'white' }
+}
+
 // Áudio da letra: usa os MP3 de public/assets/audio e, se o arquivo
 // falhar, cai para a voz do navegador em russo (mesma ideia do Aprender).
 // playbackRate menor que 1 toca mais devagar, para treinar o ouvido.
@@ -177,8 +248,16 @@ const generateIncorrectOptions = (correctLetter, type, allLetters, numOptions = 
   return incorrectOptions
 }
 
-const generateQuestion = (difficulty, enabledTypes) => {
-  const availableTypes = QUESTION_TYPES.filter(t => enabledTypes.includes(t.id))
+const generateQuestion = (difficulty, enabledTypes, progresso, forcedLetter = null) => {
+  // Na revisão de erros a letra é fixa; se ela for um sinal (Ъ/Ь),
+  // os tipos de som/pronúncia saem do sorteio para ela
+  let availableTypes = QUESTION_TYPES.filter(t => enabledTypes.includes(t.id))
+  if (forcedLetter && forcedLetter.grupo === 'sinal') {
+    const semSinais = availableTypes.filter(t => !TIPOS_SEM_SINAIS.includes(t.id))
+    availableTypes = semSinais.length > 0
+      ? semSinais
+      : QUESTION_TYPES.filter(t => t.id === 'letra-pronuncia')
+  }
   const totalWeight = availableTypes.reduce((sum, t) => sum + t.weight, 0)
   let random = Math.random() * totalWeight
 
@@ -195,7 +274,7 @@ const generateQuestion = (difficulty, enabledTypes) => {
   const pool = TIPOS_SEM_SINAIS.includes(selectedType)
     ? alphabetData.filter(letter => letter.grupo !== 'sinal')
     : alphabetData
-  const correctLetter = pool[Math.floor(Math.random() * pool.length)]
+  const correctLetter = forcedLetter || pickWeightedLetter(pool, progresso)
   const numOptions = DIFFICULTY_LEVELS[difficulty].options
   const incorrectOptions = generateIncorrectOptions(correctLetter, selectedType, alphabetData, numOptions - 1)
 
@@ -262,6 +341,17 @@ const generateQuestion = (difficulty, enabledTypes) => {
 }
 
 export function TestMode() {
+  // Carrega o progresso salvo uma única vez, ao abrir o modo Teste
+  const [stored] = useState(loadStored)
+  const [progresso, setProgresso] = useState(stored.progresso)
+  const [phase, setPhase] = useState('sessao') // sessao | resumo | revisao | revisao-resumo
+  const [sessionErrors, setSessionErrors] = useState([])
+  const [reviewQueue, setReviewQueue] = useState([])
+  const [reviewIndex, setReviewIndex] = useState(0)
+  const [reviewCorrect, setReviewCorrect] = useState(0)
+  const [reviewErrors, setReviewErrors] = useState([])
+  const [showProgress, setShowProgress] = useState(false)
+  const [confirmClear, setConfirmClear] = useState(false)
   const [currentQuestion, setCurrentQuestion] = useState(null)
   const [score, setScore] = useState(0)
   const [totalQuestions, setTotalQuestions] = useState(0)
@@ -269,19 +359,28 @@ export function TestMode() {
   const [showFeedback, setShowFeedback] = useState(false)
   const [streak, setStreak] = useState(0)
   const [maxStreak, setMaxStreak] = useState(0)
-  const [difficulty, setDifficulty] = useState('medio')
-  const [enabledTypes, setEnabledTypes] = useState(QUESTION_TYPES.map(t => t.id))
+  const [difficulty, setDifficulty] = useState(stored.difficulty)
+  const [enabledTypes, setEnabledTypes] = useState(stored.enabledTypes)
   const [showSettings, setShowSettings] = useState(false)
   const [history, setHistory] = useState([])
   const [animating, setAnimating] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
-  const generateNewQuestion = useCallback(() => {
-    const question = generateQuestion(difficulty, enabledTypes)
+  const generateNewQuestion = useCallback((forcedLetter = null) => {
+    const question = generateQuestion(difficulty, enabledTypes, progresso, forcedLetter)
     setCurrentQuestion(question)
     setSelectedOption(null)
     setShowFeedback(false)
-  }, [difficulty, enabledTypes])
+  }, [difficulty, enabledTypes, progresso])
+
+  // Salva progresso e preferências a cada mudança
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ progresso, difficulty, enabledTypes }))
+    } catch (e) {
+      // Sem espaço ou navegador bloqueando: o quiz segue sem salvar
+    }
+  }, [progresso, difficulty, enabledTypes])
 
   useEffect(() => {
     generateNewQuestion()
@@ -297,7 +396,8 @@ export function TestMode() {
     setTotalQuestions(prev => prev + 1)
 
     const isCorrect = index === currentQuestion.correctIndex
-    
+    const newStreak = isCorrect ? streak + 1 : 0
+
     setHistory(prev => [...prev, {
       question: currentQuestion.text,
       correct: isCorrect,
@@ -306,19 +406,93 @@ export function TestMode() {
 
     if (isCorrect) {
       setScore(prev => prev + 1)
-      setStreak(prev => {
-        const newStreak = prev + 1
-        if (newStreak > maxStreak) setMaxStreak(newStreak)
-        return newStreak
-      })
-    } else {
-      setStreak(0)
+    }
+    setStreak(newStreak)
+    if (newStreak > maxStreak) setMaxStreak(newStreak)
+
+    // Registra no progresso salvo: por letra e no total geral
+    const letra = currentQuestion.correctLetter.minuscula
+    setProgresso(prev => {
+      const stats = prev.letras[letra] || { tentativas: 0, acertos: 0 }
+      return {
+        ...prev,
+        letras: {
+          ...prev.letras,
+          [letra]: {
+            tentativas: stats.tentativas + 1,
+            acertos: stats.acertos + (isCorrect ? 1 : 0)
+          }
+        },
+        totalRespondidas: prev.totalRespondidas + 1,
+        totalAcertos: prev.totalAcertos + (isCorrect ? 1 : 0),
+        melhorSequencia: Math.max(prev.melhorSequencia, newStreak)
+      }
+    })
+
+    if (!isCorrect && phase === 'sessao') {
+      setSessionErrors(prev => prev.includes(letra) ? prev : [...prev, letra])
+    }
+    if (phase === 'revisao') {
+      if (isCorrect) {
+        setReviewCorrect(prev => prev + 1)
+      } else {
+        setReviewErrors(prev => prev.includes(letra) ? prev : [...prev, letra])
+      }
     }
 
     setTimeout(() => setAnimating(false), 300)
   }
 
+  const startSession = () => {
+    setScore(0)
+    setTotalQuestions(0)
+    setStreak(0)
+    setMaxStreak(0)
+    setHistory([])
+    setSessionErrors([])
+    setPhase('sessao')
+    generateNewQuestion()
+  }
+
+  const startReview = (letters) => {
+    const queue = alphabetData.filter(letter => letters.includes(letter.minuscula))
+    if (queue.length === 0) return
+    setReviewQueue(queue)
+    setReviewIndex(0)
+    setReviewCorrect(0)
+    setReviewErrors([])
+    setPhase('revisao')
+    generateNewQuestion(queue[0])
+  }
+
   const handleNextQuestion = () => {
+    // Fim da sessão de 20: guarda a sessão no histórico e mostra o resumo
+    if (phase === 'sessao' && totalQuestions >= SESSION_SIZE) {
+      setProgresso(prev => ({
+        ...prev,
+        sessoes: [...prev.sessoes, {
+          data: new Date().toISOString(),
+          acertos: score,
+          total: totalQuestions
+        }].slice(-10)
+      }))
+      setPhase('resumo')
+      return
+    }
+    if (phase === 'revisao') {
+      const nextIndex = reviewIndex + 1
+      if (nextIndex >= reviewQueue.length) {
+        setPhase('revisao-resumo')
+        return
+      }
+      setReviewIndex(nextIndex)
+      setIsLoading(true)
+      setTimeout(() => {
+        generateNewQuestion(reviewQueue[nextIndex])
+        setIsLoading(false)
+      }, 300)
+      return
+    }
     setIsLoading(true)
     setTimeout(() => {
       generateNewQuestion()
@@ -326,15 +500,15 @@ export function TestMode() {
     }, 300)
   }
 
-  // Reiniciar funciona na hora, sem janela de confirmação:
-  // zera o placar e já sorteia uma pergunta nova
+  // Reiniciar começa uma sessão nova na hora, sem janela de confirmação.
+  // O progresso salvo (por letra e total geral) NÃO é apagado aqui.
   const handleReset = () => {
-    setScore(0)
-    setTotalQuestions(0)
-    setStreak(0)
-    setMaxStreak(0)
-    setHistory([])
-    generateNewQuestion()
+    startSession()
+  }
+
+  const handleClearProgress = () => {
+    setProgresso(emptyProgress())
+    setConfirmClear(false)
   }
 
   const getStreakMessage = () => {
@@ -380,6 +554,23 @@ export function TestMode() {
               Teste de Alfabeto
             </h2>
             <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                onClick={() => setShowProgress(!showProgress)}
+                style={{
+                  background: 'rgba(255,255,255,0.2)',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '10px 14px',
+                  cursor: 'pointer',
+                  color: 'white',
+                  fontWeight: '600',
+                  fontSize: '14px'
+                }}
+                title="Meu progresso"
+                aria-label="Mostrar meu progresso salvo"
+              >
+                📊 Meu progresso
+              </button>
               <button
                 onClick={() => setShowSettings(!showSettings)}
                 style={{
@@ -427,7 +618,7 @@ export function TestMode() {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '5px' }}>
                 <TrophyIcon />
-                <span style={{ fontSize: '12px', opacity: 0.9 }}>Pontuação</span>
+                <span style={{ fontSize: '12px', opacity: 0.9 }}>Sessão ({SESSION_SIZE} perguntas)</span>
               </div>
               <div style={{ fontSize: '24px', fontWeight: '700' }}>
                 {score}/{totalQuestions}
@@ -455,6 +646,24 @@ export function TestMode() {
               </div>
             </div>
 
+            <div style={{
+              background: 'rgba(255,255,255,0.2)',
+              borderRadius: '12px',
+              padding: '15px',
+              backdropFilter: 'blur(10px)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '5px' }}>
+                <TrendingUpIcon />
+                <span style={{ fontSize: '12px', opacity: 0.9 }}>Total geral salvo</span>
+              </div>
+              <div style={{ fontSize: '24px', fontWeight: '700' }}>
+                {progresso.totalAcertos}/{progresso.totalRespondidas}
+              </div>
+              <div style={{ fontSize: '14px', opacity: 0.9 }}>
+                Melhor sequência: {progresso.melhorSequencia}
+              </div>
+            </div>
+
             {recentAccuracy !== null && (
               <div style={{
                 background: 'rgba(255,255,255,0.2)',
@@ -476,6 +685,111 @@ export function TestMode() {
             )}
           </div>
         </div>
+
+        {/* Mapa de domínio: o que já está salvo neste navegador */}
+        {showProgress && (
+          <div style={{
+            padding: '20px',
+            background: '#f8f9fa',
+            color: '#1a202c',
+            borderBottom: '1px solid #e9ecef'
+          }}>
+            <h3 style={{ marginTop: 0, marginBottom: '5px' }}>Meu progresso</h3>
+            <p style={{ marginTop: 0, fontSize: '14px', color: '#4a5568' }}>
+              Salvo neste navegador. Letras que você mais erra aparecem mais no quiz.
+            </p>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(64px, 1fr))',
+              gap: '8px',
+              marginBottom: '15px'
+            }}>
+              {alphabetData.map(letter => {
+                const stats = letterStats(progresso, letter)
+                const level = masteryLevel(stats)
+                const acc = letterAccuracy(stats)
+                return (
+                  <div
+                    key={letter.minuscula}
+                    title={stats.tentativas > 0
+                      ? `${letter.maiuscula} ${letter.minuscula}: ${stats.acertos}/${stats.tentativas} (${Math.round(acc * 100)}%) — ${level.label}`
+                      : `${letter.maiuscula} ${letter.minuscula}: ainda sem dados`}
+                    aria-label={stats.tentativas > 0
+                      ? `Letra ${letter.maiuscula} ${letter.minuscula}, ${level.label}, ${stats.acertos} de ${stats.tentativas}`
+                      : `Letra ${letter.maiuscula} ${letter.minuscula}, sem dados`}
+                    style={{
+                      background: level.bg,
+                      color: level.color,
+                      borderRadius: '10px',
+                      padding: '8px 4px',
+                      textAlign: 'center'
+                    }}
+                  >
+                    <div style={{ fontSize: '20px', fontWeight: '700' }}>
+                      {letter.maiuscula} {letter.minuscula}
+                    </div>
+                    <div style={{ fontSize: '11px' }}>
+                      {stats.tentativas > 0 ? `${Math.round(acc * 100)}%` : '—'}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <div style={{ fontSize: '13px', color: '#4a5568', marginBottom: '15px' }}>
+              🟢 dominada (80%+ em 3+ tentativas) · 🟡 quase lá · 🔴 aprendendo · ⚪ sem dados
+            </div>
+            {progresso.sessoes.length > 0 && (
+              <div style={{ marginBottom: '15px' }}>
+                <strong style={{ fontSize: '14px' }}>Últimas sessões</strong>
+                <ul style={{ margin: '8px 0 0', paddingLeft: '18px', fontSize: '14px' }}>
+                  {[...progresso.sessoes].slice(-5).reverse().map((sessao, i) => (
+                    <li key={i}>
+                      {new Date(sessao.data).toLocaleDateString('pt-BR')} — {sessao.acertos}/{sessao.total}
+                      {' '}({Math.round((sessao.acertos / sessao.total) * 100)}%)
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {confirmClear ? (
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+                <span style={{ fontSize: '14px', fontWeight: '600' }}>
+                  Apagar todo o progresso salvo?
+                </span>
+                <button
+                  onClick={handleClearProgress}
+                  style={{
+                    padding: '8px 16px', borderRadius: '8px', border: 'none',
+                    background: '#e53e3e', color: 'white', cursor: 'pointer', fontWeight: '700'
+                  }}
+                >
+                  Sim, apagar
+                </button>
+                <button
+                  onClick={() => setConfirmClear(false)}
+                  style={{
+                    padding: '8px 16px', borderRadius: '8px',
+                    border: '2px solid #cbd5e0', background: 'white',
+                    color: '#2d3748', cursor: 'pointer', fontWeight: '600'
+                  }}
+                >
+                  Cancelar
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setConfirmClear(true)}
+                style={{
+                  padding: '8px 16px', borderRadius: '8px',
+                  border: '2px solid #cbd5e0', background: 'white',
+                  color: '#4a5568', cursor: 'pointer', fontWeight: '600', fontSize: '13px'
+                }}
+              >
+                Apagar progresso salvo
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Settings Panel */}
         {showSettings && (
@@ -557,8 +871,118 @@ export function TestMode() {
           </div>
         )}
 
-        {/* Question */}
+        {/* Resumo ao fim da sessão ou da revisão */}
+        {(phase === 'resumo' || phase === 'revisao-resumo') ? (
+          <div style={{ padding: '40px', textAlign: 'center' }}>
+            <div style={{ fontSize: '48px', marginBottom: '10px' }}>
+              {phase === 'resumo' ? '🎉' : '🔁'}
+            </div>
+            <h3 style={{ fontSize: '26px', fontWeight: '700', margin: '0 0 10px' }}>
+              {phase === 'resumo' ? 'Sessão completa!' : 'Revisão completa!'}
+            </h3>
+            <p style={{ fontSize: '20px', margin: '0 0 5px' }}>
+              {phase === 'resumo'
+                ? `${score} de ${totalQuestions} acertos (${accuracy}%)`
+                : `${reviewCorrect} de ${reviewQueue.length} acertos na revisão`}
+            </p>
+            <p style={{ color: '#4a5568', margin: '0 0 25px' }}>
+              {phase === 'resumo'
+                ? (accuracy >= 90 ? 'Quase perfeito. As letras que faltam são as que vão aparecer mais.'
+                  : accuracy >= 70 ? 'Bom ritmo. Revisar os erros agora fixa o que escapou.'
+                  : 'É assim que aprende: os erros de hoje viram as perguntas de amanhã.')
+                : (reviewErrors.length === 0
+                  ? 'Você acertou todas as que tinha errado. 🎯'
+                  : 'Algumas ainda escaparam — elas voltam com mais frequência no quiz.')}
+            </p>
+            {((phase === 'resumo' && sessionErrors.length > 0) ||
+              (phase === 'revisao-resumo' && reviewErrors.length > 0)) && (
+              <div style={{ marginBottom: '25px', textAlign: 'left' }}>
+                <strong>Letras para revisar:</strong>
+                <ul style={{ margin: '10px 0 0', paddingLeft: '18px' }}>
+                  {(phase === 'resumo' ? sessionErrors : reviewErrors).map(minuscula => {
+                    const letter = alphabetData.find(l => l.minuscula === minuscula)
+                    if (!letter) return null
+                    return (
+                      <li key={minuscula} style={{ marginBottom: '6px' }}>
+                        <strong>{letter.maiuscula} {letter.minuscula}</strong>
+                        {' '}— "{letter.pronuncia}" · {letter.exemplo}
+                        {letter.dica ? ` · 💡 ${letter.dica}` : ''}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              {phase === 'resumo' && sessionErrors.length > 0 && (
+                <button
+                  onClick={() => startReview(sessionErrors)}
+                  style={{
+                    padding: '14px 28px', fontSize: '17px', fontWeight: '700',
+                    borderRadius: '12px', border: 'none', background: '#dd6b20',
+                    color: 'white', cursor: 'pointer'
+                  }}
+                >
+                  🔁 Revisar meus erros ({sessionErrors.length})
+                </button>
+              )}
+              {phase === 'revisao-resumo' && reviewErrors.length > 0 && (
+                <button
+                  onClick={() => startReview(reviewErrors)}
+                  style={{
+                    padding: '14px 28px', fontSize: '17px', fontWeight: '700',
+                    borderRadius: '12px', border: 'none', background: '#dd6b20',
+                    color: 'white', cursor: 'pointer'
+                  }}
+                >
+                  🔁 Revisar de novo ({reviewErrors.length})
+                </button>
+              )}
+              <button
+                onClick={startSession}
+                style={{
+                  padding: '14px 28px', fontSize: '17px', fontWeight: '700',
+                  borderRadius: '12px', border: 'none', background: '#2563eb',
+                  color: 'white', cursor: 'pointer'
+                }}
+              >
+                Nova sessão de {SESSION_SIZE}
+              </button>
+            </div>
+          </div>
+        ) : (
         <div style={{ padding: '40px' }}>
+          {phase === 'sessao' && (
+            <div style={{ marginBottom: '25px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', color: '#4a5568', marginBottom: '6px' }}>
+                <span>Sessão de {SESSION_SIZE} perguntas</span>
+                <span>{totalQuestions}/{SESSION_SIZE} respondidas</span>
+              </div>
+              <div
+                role="progressbar"
+                aria-valuenow={totalQuestions}
+                aria-valuemin={0}
+                aria-valuemax={SESSION_SIZE}
+                aria-label="Progresso da sessão"
+                style={{ height: '10px', background: '#e2e8f0', borderRadius: '999px', overflow: 'hidden' }}
+              >
+                <div style={{
+                  height: '100%',
+                  width: `${(totalQuestions / SESSION_SIZE) * 100}%`,
+                  background: '#48bb78',
+                  transition: 'width 0.3s ease'
+                }} />
+              </div>
+            </div>
+          )}
+          {phase === 'revisao' && (
+            <div style={{
+              marginBottom: '25px', padding: '12px 16px', background: '#feebc8',
+              color: '#7b341e', borderRadius: '10px', fontWeight: '600', textAlign: 'center'
+            }}>
+              🔁 Revisão de erros — letra {reviewIndex + 1} de {reviewQueue.length}
+            </div>
+          )}
           <div style={{
             textAlign: 'center',
             marginBottom: '30px',
@@ -783,12 +1207,17 @@ export function TestMode() {
                 <span className="spinner" aria-hidden="true" />
                 Carregando...
               </>
+            ) : phase === 'sessao' && totalQuestions >= SESSION_SIZE ? (
+              'Ver resumo da sessão →'
+            ) : phase === 'revisao' && reviewIndex + 1 >= reviewQueue.length ? (
+              'Ver resultado da revisão →'
             ) : (
               'Próxima Pergunta →'
             )}
           </button>
           )}
         </div>
+        )}
       </div>
 
       <style>{`

@@ -55,7 +55,44 @@ const DIFFICULTY_LEVELS = {
   dificil: { options: 5, label: 'Difícil' }
 }
 
+// Áudio da letra: usa os MP3 de public/assets/audio e, se o arquivo
+// falhar, cai para a voz do navegador em russo (mesma ideia do Aprender).
+// playbackRate menor que 1 toca mais devagar, para treinar o ouvido.
+const playLetterAudio = (letter, playbackRate = 1) => {
+  let fallbackUsed = false
+  const speakFallback = () => {
+    if (fallbackUsed) return
+    fallbackUsed = true
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel()
+      const speech = new SpeechSynthesisUtterance(letter.minuscula)
+      speech.lang = 'ru-RU'
+      speech.rate = 0.8 * playbackRate
+      speechSynthesis.speak(speech)
+    }
+  }
+  const audio = new Audio(`/assets/audio/${letter.minuscula}.mp3`)
+  audio.playbackRate = playbackRate
+  audio.onerror = speakFallback
+  audio.play().catch(speakFallback)
+}
+
 // Utilitários
+
+// Embaralha uma cópia da lista (Fisher-Yates)
+const shuffle = (items) => {
+  const copy = [...items]
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[copy[i], copy[j]] = [copy[j], copy[i]]
+  }
+  return copy
+}
+
+// A palavra do exemplo é a primeira palavra do campo exemplo:
+// "вода (vadá) — água" vira só "вода"
+const getExampleWord = (letter) => letter.exemplo.split(' ')[0]
+
 const getDisplay = (letter, type) => {
   switch (type) {
     case 'letra-pronuncia':
@@ -66,53 +103,85 @@ const getDisplay = (letter, type) => {
     case 'som-letra':
       return `${letter.maiuscula} ${letter.minuscula}`
     case 'letra-som':
+      // Na tela a alternativa é só "Opção N" + botão de ouvir,
+      // para a pronúncia escrita não entregar a resposta
       return letter.pronuncia
     default:
       return ''
   }
 }
 
+// Letras que um brasileiro confunde entre si: são os melhores
+// distratores, porque errar para uma delas ensina a diferença
+const GRUPOS_CONFUNDIVEIS = [
+  ['б', 'в'],
+  ['н', 'п'],
+  ['р', 'я'],
+  ['ш', 'щ'],
+  ['е', 'ё', 'э'],
+  ['и', 'й'],
+  ['ъ', 'ь'],
+  ['з', 'э']
+]
+
+const isConfundivel = (a, b) =>
+  GRUPOS_CONFUNDIVEIS.some(grupo =>
+    grupo.includes(a.minuscula) && grupo.includes(b.minuscula)
+  )
+
+// Ъ e Ь não têm som próprio, então nunca são a resposta nestes tipos
+const TIPOS_SEM_SINAIS = ['pronuncia-letra', 'som-letra', 'letra-som']
+
 const generateIncorrectOptions = (correctLetter, type, allLetters, numOptions = 3) => {
-  const filteredLetters = allLetters.filter(letter => {
+  const word = getExampleWord(correctLetter).toLowerCase()
+  // Nenhuma alternativa pode repetir o texto/pronúncia de outra
+  const usedDisplays = new Set([getDisplay(correctLetter, type)])
+
+  const isValid = (letter) => {
     if (letter === correctLetter) return false
-    if (type.includes('pronuncia') || type.includes('som')) {
-      if (letter.pronuncia === correctLetter.pronuncia) return false
+    if (usedDisplays.has(getDisplay(letter, type))) return false
+    // Sem pergunta ambígua: em Palavra→Letra e Completar Palavra,
+    // uma alternativa errada não pode ser letra presente na palavra
+    // (antes "Зоя" aceitava З e О, mas só uma contava como certa)
+    if (
+      (type === 'exemplo-letra' || type === 'palavra-completa') &&
+      word.includes(letter.minuscula)
+    ) {
+      return false
     }
     return true
-  })
+  }
 
-  const shuffled = [...filteredLetters].sort(() => Math.random() - 0.5)
-  return shuffled.slice(0, numOptions)
-}
+  // Ordem de preferência dos distratores: confundíveis, depois
+  // falsas amigas entre si, depois o mesmo grupo, e só então o resto
+  const tiers = [
+    allLetters.filter(letter => isConfundivel(correctLetter, letter)),
+    correctLetter.falsaAmiga
+      ? allLetters.filter(letter => letter.falsaAmiga)
+      : [],
+    allLetters.filter(letter => letter.grupo === correctLetter.grupo),
+    allLetters
+  ]
 
-const findWordsWithLetter = (targetLetter, allLetters) => {
-  const words = []
-  const usedWords = new Set()
-  
-  allLetters.forEach(letter => {
-    if (letter.exemplo && letter.exemplo.toLowerCase().includes(
-      targetLetter.letra?.toLowerCase() || targetLetter.minuscula
-    )) {
-      const cleanWord = letter.exemplo.split(' ')[0]
-      if (!usedWords.has(cleanWord) && cleanWord.length > 2) {
-        words.push({
-          word: cleanWord,
-          translation: letter.traducao || '',
-          letter: letter
-        })
-        usedWords.add(cleanWord)
-      }
+  const incorrectOptions = []
+  for (const tier of tiers) {
+    for (const letter of shuffle(tier)) {
+      if (incorrectOptions.length >= numOptions) break
+      if (!isValid(letter)) continue
+      incorrectOptions.push(letter)
+      usedDisplays.add(getDisplay(letter, type))
     }
-  })
-  
-  return words.slice(0, 5)
+    if (incorrectOptions.length >= numOptions) break
+  }
+
+  return incorrectOptions
 }
 
 const generateQuestion = (difficulty, enabledTypes) => {
   const availableTypes = QUESTION_TYPES.filter(t => enabledTypes.includes(t.id))
   const totalWeight = availableTypes.reduce((sum, t) => sum + t.weight, 0)
   let random = Math.random() * totalWeight
-  
+
   let selectedType = availableTypes[0].id
   for (const type of availableTypes) {
     random -= type.weight
@@ -122,15 +191,20 @@ const generateQuestion = (difficulty, enabledTypes) => {
     }
   }
 
-  const correctLetter = alphabetData[Math.floor(Math.random() * alphabetData.length)]
+  // Nos tipos de som/pronúncia, os sinais Ъ e Ь ficam fora do sorteio
+  const pool = TIPOS_SEM_SINAIS.includes(selectedType)
+    ? alphabetData.filter(letter => letter.grupo !== 'sinal')
+    : alphabetData
+  const correctLetter = pool[Math.floor(Math.random() * pool.length)]
   const numOptions = DIFFICULTY_LEVELS[difficulty].options
   const incorrectOptions = generateIncorrectOptions(correctLetter, selectedType, alphabetData, numOptions - 1)
 
-  const allOptions = [correctLetter, ...incorrectOptions]
-    .sort(() => Math.random() - 0.5)
-    .map(letter => ({
+  const allOptions = shuffle([correctLetter, ...incorrectOptions])
+    .map((letter, index) => ({
       letter,
-      display: getDisplay(letter, selectedType)
+      display: selectedType === 'letra-som'
+        ? `Opção ${index + 1}`
+        : getDisplay(letter, selectedType)
     }))
 
   let questionText = ''
@@ -146,36 +220,33 @@ const generateQuestion = (difficulty, enabledTypes) => {
       questionDetails = `${correctLetter.maiuscula} ${correctLetter.minuscula}`
       break
     case 'exemplo-letra':
-      questionText = 'Qual letra está presente na palavra?'
-      questionDetails = `"${correctLetter.exemplo}"`
+      questionText = 'Qual destas letras está na palavra?'
+      questionDetails = `"${getExampleWord(correctLetter)}"`
       break
     case 'som-letra':
-      questionText = 'Qual letra produz este som?'
-      questionDetails = `"${correctLetter.pronuncia}"`
+      // Sem pronúncia em texto: a pergunta é só o áudio (botões abaixo)
+      questionText = 'Ouça o som. Qual letra é essa?'
+      questionDetails = null
       break
     case 'letra-som':
-      questionText = 'Qual é o som desta letra?'
+      questionText = 'Ouça as opções. Qual é o som desta letra?'
       questionDetails = `${correctLetter.maiuscula} ${correctLetter.minuscula}`
       break
-    case 'palavra-completa':
+    case 'palavra-completa': {
       questionText = 'Complete a palavra com a letra correta:'
-      const words = findWordsWithLetter(correctLetter, alphabetData)
-      if (words.length > 0) {
-        const targetWord = words[0].word
-        const letterIndex = targetWord.toLowerCase().indexOf(
-          correctLetter.letra?.toLowerCase() || correctLetter.minuscula
-        )
-        if (letterIndex !== -1) {
-          const hiddenWord = targetWord.substring(0, letterIndex) + '___' + 
-                           targetWord.substring(letterIndex + 1)
-          questionDetails = `"${hiddenWord}" (${words[0].translation})`
-        } else {
-          questionDetails = `"${correctLetter.exemplo}"`
-        }
+      // Sempre a palavra do exemplo da própria letra, com a tradução
+      // dela como dica, escondendo a primeira ocorrência da letra
+      const targetWord = getExampleWord(correctLetter)
+      const letterIndex = targetWord.toLowerCase().indexOf(correctLetter.minuscula)
+      if (letterIndex !== -1) {
+        const hiddenWord = targetWord.substring(0, letterIndex) + '___' +
+          targetWord.substring(letterIndex + 1)
+        questionDetails = `"${hiddenWord}" (${correctLetter.traducao})`
       } else {
         questionDetails = `"${correctLetter.exemplo}"`
       }
       break
+    }
     default:
       questionText = 'Qual é a alternativa correta?'
   }
@@ -255,15 +326,15 @@ export function TestMode() {
     }, 300)
   }
 
+  // Reiniciar funciona na hora, sem janela de confirmação:
+  // zera o placar e já sorteia uma pergunta nova
   const handleReset = () => {
-    if (window.confirm('Deseja reiniciar o teste? Seu progresso será perdido.')) {
-      setScore(0)
-      setTotalQuestions(0)
-      setStreak(0)
-      setMaxStreak(0)
-      setHistory([])
-      generateNewQuestion()
-    }
+    setScore(0)
+    setTotalQuestions(0)
+    setStreak(0)
+    setMaxStreak(0)
+    setHistory([])
+    generateNewQuestion()
   }
 
   const getStreakMessage = () => {
@@ -322,6 +393,7 @@ export function TestMode() {
                   alignItems: 'center'
                 }}
                 title="Configurações"
+                aria-label="Configurações"
               >
                 <SettingsIcon />
               </button>
@@ -338,6 +410,7 @@ export function TestMode() {
                   alignItems: 'center'
                 }}
                 title="Reiniciar"
+                aria-label="Reiniciar o teste"
               >
                 <ResetIcon />
               </button>
@@ -409,6 +482,9 @@ export function TestMode() {
           <div style={{
             padding: '20px',
             background: '#f8f9fa',
+            // Texto escuro: sem isto ele herdava o branco do tema
+            // escuro e sumia no fundo claro do painel
+            color: '#1a202c',
             borderBottom: '1px solid #e9ecef'
           }}>
             <h3 style={{ marginTop: 0, marginBottom: '15px' }}>Configurações</h3>
@@ -510,6 +586,44 @@ export function TestMode() {
                 {currentQuestion.details}
               </div>
             )}
+            {currentQuestion?.type === 'som-letra' && (
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '20px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => playLetterAudio(currentQuestion.correctLetter)}
+                  aria-label="Ouvir o som da pergunta"
+                  style={{
+                    padding: '12px 24px',
+                    fontSize: '18px',
+                    fontWeight: '700',
+                    borderRadius: '12px',
+                    border: 'none',
+                    background: '#2563eb',
+                    color: 'white',
+                    cursor: 'pointer'
+                  }}
+                >
+                  🔊 Ouvir o som
+                </button>
+                <button
+                  type="button"
+                  onClick={() => playLetterAudio(currentQuestion.correctLetter, 0.6)}
+                  aria-label="Ouvir o som da pergunta devagar"
+                  style={{
+                    padding: '12px 24px',
+                    fontSize: '18px',
+                    fontWeight: '700',
+                    borderRadius: '12px',
+                    border: '3px solid #2563eb',
+                    background: 'white',
+                    color: '#2563eb',
+                    cursor: 'pointer'
+                  }}
+                >
+                  🐢 Ouvir devagar
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Options */}
@@ -545,26 +659,47 @@ export function TestMode() {
               }
 
               return (
-                <button
-                  key={index}
-                  onClick={() => handleOptionSelect(index)}
-                  disabled={showFeedback}
-                  style={{
-                    padding: '20px 10px',
-                    fontSize: '22px',
-                    fontWeight: '700',
-                    borderRadius: '12px',
-                    border: `3px solid ${borderColor}`,
-                    background: bgColor,
-                    color: textColor,
-                    cursor: showFeedback ? 'not-allowed' : 'pointer',
-                    transition: 'all 0.3s ease',
-                    transform,
-                    boxShadow
-                  }}
-                >
-                  {option.display}
-                </button>
+                <div key={index} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <button
+                    onClick={() => handleOptionSelect(index)}
+                    disabled={showFeedback}
+                    style={{
+                      padding: '20px 10px',
+                      fontSize: '22px',
+                      fontWeight: '700',
+                      borderRadius: '12px',
+                      border: `3px solid ${borderColor}`,
+                      background: bgColor,
+                      color: textColor,
+                      cursor: showFeedback ? 'not-allowed' : 'pointer',
+                      transition: 'all 0.3s ease',
+                      transform,
+                      boxShadow,
+                      flex: 1
+                    }}
+                  >
+                    {option.display}
+                  </button>
+                  {currentQuestion.type === 'letra-som' && (
+                    <button
+                      type="button"
+                      onClick={() => playLetterAudio(option.letter)}
+                      aria-label={`Ouvir a opção ${index + 1}`}
+                      style={{
+                        padding: '8px 10px',
+                        fontSize: '15px',
+                        fontWeight: '600',
+                        borderRadius: '10px',
+                        border: '2px solid #2563eb',
+                        background: 'white',
+                        color: '#2563eb',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      🔊 Ouvir
+                    </button>
+                  )}
+                </div>
               )
             })}
           </div>
@@ -592,6 +727,9 @@ export function TestMode() {
               
               <div style={{
                 background: 'white',
+                // Texto escuro: sem isto ele herdava o branco do tema
+                // escuro e sumia no fundo branco da caixa
+                color: '#1a202c',
                 borderRadius: '8px',
                 padding: '15px'
               }}>
@@ -605,7 +743,18 @@ export function TestMode() {
                 <div style={{ fontSize: '16px', color: '#4a5568' }}>
                   Exemplo: {currentQuestion.correctLetter.exemplo}
                 </div>
-                {currentQuestion.correctLetter.observacao && (
+                {selectedOption !== currentQuestion.correctIndex && (
+                  <div style={{ fontSize: '16px', marginTop: '8px' }}>
+                    Você marcou:{' '}
+                    <strong>
+                      {currentQuestion.options[selectedOption].letter.maiuscula}{' '}
+                      {currentQuestion.options[selectedOption].letter.minuscula}
+                    </strong>
+                    {' '}- Pronúncia:{' '}
+                    <strong>"{currentQuestion.options[selectedOption].letter.pronuncia}"</strong>
+                  </div>
+                )}
+                {(currentQuestion.correctLetter.dica || currentQuestion.correctLetter.observacao) && (
                   <div style={{
                     marginTop: '10px',
                     padding: '10px',
@@ -614,14 +763,16 @@ export function TestMode() {
                     fontSize: '14px',
                     color: '#2d3748'
                   }}>
-                    💡 {currentQuestion.correctLetter.observacao}
+                    💡 {currentQuestion.correctLetter.dica || currentQuestion.correctLetter.observacao}
                   </div>
                 )}
               </div>
             </div>
           )}
 
-          {/* Next Button */}
+          {/* Next Button: só aparece depois de responder,
+              para não dar para pular a pergunta sem custo */}
+          {showFeedback && (
           <button
             onClick={handleNextQuestion}
             disabled={isLoading}
@@ -636,6 +787,7 @@ export function TestMode() {
               'Próxima Pergunta →'
             )}
           </button>
+          )}
         </div>
       </div>
 

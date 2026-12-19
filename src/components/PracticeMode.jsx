@@ -1,5 +1,25 @@
 import React, { useState } from 'react'
 import alphabetData from '../data/alphabetData'
+
+// Áudio da letra: usa os MP3 de public/assets/audio e, se o arquivo
+// falhar, cai para a voz do navegador em russo (mesma ideia do Aprender)
+const playLetterAudio = (letter) => {
+  let fallbackUsed = false
+  const speakFallback = () => {
+    if (fallbackUsed) return
+    fallbackUsed = true
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel()
+      const speech = new SpeechSynthesisUtterance(letter.minuscula)
+      speech.lang = 'ru-RU'
+      speech.rate = 0.8
+      speechSynthesis.speak(speech)
+    }
+  }
+  const audio = new Audio(`/assets/audio/${letter.minuscula}.mp3`)
+  audio.onerror = speakFallback
+  audio.play().catch(speakFallback)
+}
 export function PracticeMode () {
   const [currentLetterIndex, setCurrentLetterIndex] = useState(0)
   const [isFlipped, setIsFlipped] = useState(false)
@@ -59,7 +79,7 @@ export function PracticeMode () {
             </div>
             {showHint && (
               <div className='hint-box'>
-                <p>Equivalente latino: {currentLetter.latin || 'N/A'}</p>
+                <p>💡 {currentLetter.dica}</p>
               </div>
             )}
             <div className='card-controls'>
@@ -68,6 +88,14 @@ export function PracticeMode () {
                 className='card-btn hint-btn'
               >
                 {showHint ? 'Ocultar Dica' : 'Mostrar Dica'}
+              </button>
+              <button
+                onClick={() => playLetterAudio(currentLetter)}
+                className='card-btn'
+                style={{ backgroundColor: '#0f766e' }}
+                aria-label={`Ouvir a letra ${currentLetter.maiuscula} ${currentLetter.minuscula}`}
+              >
+                🔊 Ouvir a letra
               </button>
               <button
                 onClick={() => setIsFlipped(true)}
@@ -97,6 +125,9 @@ export function PracticeMode () {
                   <strong>Equivalente latino:</strong> {currentLetter.latin}
                 </p>
               )}
+              <p>
+                💡 {currentLetter.dica}
+              </p>
             </div>
             <button
               onClick={() => setIsFlipped(false)}

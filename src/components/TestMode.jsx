@@ -1038,11 +1038,11 @@ export function TestMode() {
                     borderRadius: '12px',
                     border: '2px solid var(--primary-600)',
                     background: 'var(--bg-secondary)',
-                    color: 'var(--primary-500)',
+                    color: 'var(--text-primary)',
                     cursor: 'pointer'
                   }}
                 >
-                  🐢 Ouvir devagar
+                  Ouvir devagar
                 </button>
               </div>
             )}
@@ -1114,7 +1114,7 @@ export function TestMode() {
                         borderRadius: '10px',
                         border: '1px solid var(--primary-600)',
                         background: 'var(--bg-secondary)',
-                        color: 'var(--primary-500)',
+                        color: 'var(--text-primary)',
                         cursor: 'pointer'
                       }}
                     >
@@ -1128,7 +1128,7 @@ export function TestMode() {
 
           {/* Feedback */}
           {showFeedback && currentQuestion && (
-            <div role="status" aria-live="polite" style={{
+            <div className="test-feedback" role="status" aria-live="polite" style={{
               background: 'var(--bg-tertiary)',
               border: `1px solid ${selectedOption === currentQuestion.correctIndex ? '#15803d' : 'var(--accent-500)'}`,
               borderRadius: '12px',

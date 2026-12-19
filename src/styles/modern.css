@@ -3,22 +3,23 @@
 ========================= */
 
 /* Importação de fontes */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&family=PT+Serif:wght@400;700&family=Azeret+Mono:wght@500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0');
 
 /* Variáveis CSS */
 :root {
   /* Cores primárias */
-  --primary-50: #eff6ff;
-  --primary-100: #dbeafe;
-  --primary-200: #bfdbfe;
-  --primary-300: #93c5fd;
-  --primary-400: #60a5fa;
-  --primary-500: #3b82f6;
-  --primary-600: #2563eb;
-  --primary-700: #1d4ed8;
-  --primary-800: #1e40af;
-  --primary-900: #1e3a8a;
-  --primary-950: #172554;
+  --primary-50: #fdf3f2;
+  --primary-100: #dce6f2;
+  --primary-200: #b9cbe0;
+  --primary-300: #7d9bbd;
+  --primary-400: #455f87;
+  --primary-500: #2c4a73;
+  --primary-600: #1e3a5f;
+  --primary-700: #162c48;
+  --primary-800: #102136;
+  --primary-900: #0b1828;
+  --primary-950: #060f1a;
   
   /* Cores neutras */
   --neutral-50: #f9fafb;
@@ -34,8 +35,8 @@
   --neutral-950: #030712;
   
   /* Cores de acento */
-  --accent-500: #8b5cf6; /* Roxo */
-  --accent-600: #7c3aed;
+  --accent-500: #93000b; /* Vermelho eslavo */
+  --accent-600: #b91c1c;
   --success-500: #10b981; /* Verde */
   --warning-500: #f59e0b; /* Amarelo */
   --error-500: #ef4444;   /* Vermelho */
@@ -67,17 +68,17 @@
   --transition-slow: 350ms ease;
   
   /* Fontes */
-  --font-sans: 'Montserrat', sans-serif;
-  --font-serif: 'Playfair Display', serif;
+  --font-sans: 'Geologica', sans-serif;
+  --font-serif: 'PT Serif', serif;
   
   /* Tema claro (padrão) */
-  --bg-primary: var(--neutral-50);
+  --bg-primary: #faf9f6;
   --bg-secondary: white;
-  --bg-tertiary: var(--neutral-100);
+  --bg-tertiary: #f5f2ec;
   --text-primary: var(--neutral-900);
   --text-secondary: var(--neutral-700);
   --text-tertiary: var(--neutral-500);
-  --border-color: var(--neutral-200);
+  --border-color: #d6d1c7;
 }
 
 /* Tema escuro */
@@ -1915,4 +1916,647 @@ div.next-question-overlay{
 
 .dark .dictation-letter.wrong {
   color: #f87171;
+}
+
+
+/* Visual novo: identidade + tela inicial */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  padding: 0;
+  color: inherit;
+}
+
+.header-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  font-family: var(--font-serif);
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: white;
+  background: linear-gradient(135deg, var(--primary-600), var(--accent-500));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.header-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.header-subtitle {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.home-hero {
+  text-align: center;
+  padding: var(--space-2xl, 3rem) var(--space-lg);
+  margin-bottom: var(--space-xl);
+  background: linear-gradient(135deg, var(--primary-700), var(--primary-950));
+  color: white;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+.app.light .home-hero {
+  background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
+  color: var(--primary-950);
+}
+
+.home-hero-kicker {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0.85;
+  margin: 0 0 var(--space-sm);
+}
+
+.home-hero h2 {
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  margin: 0 0 var(--space-md);
+}
+
+.home-hero p {
+  max-width: 560px;
+  margin: 0 auto var(--space-lg);
+}
+
+.home-hero-cta {
+  font-size: 1.05rem;
+  padding: 14px 28px;
+}
+
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.home-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-lg) var(--space-md);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+
+.home-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--primary-600);
+}
+
+.dark .home-stat-value {
+  color: var(--primary-400);
+}
+
+.home-stat-label {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.home-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
+}
+
+.home-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  font: inherit;
+  text-align: left;
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.home-mode-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-400);
+}
+
+.home-mode-icon {
+  font-size: 1.8rem;
+}
+
+.home-mode-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.home-mode-text {
+  color: var(--text-secondary);
+}
+
+
+/* Mobile: cabeçalho sem sobreposição + menu hamburger */
+.mobile-menu-bar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .header {
+    flex-wrap: nowrap;
+  }
+
+  .header-brand {
+    min-width: 0;
+    gap: var(--space-sm);
+  }
+
+  .header-logo {
+    width: 42px;
+    height: 42px;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .header-brand-text {
+    min-width: 0;
+  }
+
+  .header-title {
+    font-size: 1.2rem;
+    white-space: nowrap;
+  }
+
+  .header-subtitle {
+    font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dark-mode-toggle {
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .dark-mode-label {
+    display: none;
+  }
+
+  .mobile-menu-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding: var(--space-sm) var(--space-md);
+    margin-bottom: var(--space-md);
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .hamburger-btn {
+    min-width: 44px;
+    min-height: 44px;
+    font: inherit;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .mode-selector {
+    display: none;
+  }
+
+  .mode-selector.menu-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mode-selector.menu-open .mode-btn {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+
+/* Papel Editorial Eslavo (referência: projeto do Dec no Stitch) */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+}
+
+.header-logo {
+  background: var(--accent-500);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.mode-selector {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 6px;
+  box-shadow: none;
+}
+
+.mode-btn {
+  border-radius: var(--radius-full);
+  box-shadow: none;
+}
+
+.mode-btn.active {
+  background-color: var(--primary-600);
+  color: white;
+}
+
+.words-btn-primary,
+.next-question-btn {
+  background-color: var(--accent-500);
+  border-color: var(--accent-500);
+  color: white;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.words-btn-primary:hover,
+.next-question-btn:hover {
+  background-color: var(--accent-600);
+}
+
+.filter-btn {
+  border-radius: var(--radius-full);
+  box-shadow: none;
+}
+
+.filter-btn.active {
+  background-color: var(--primary-600);
+  border-color: var(--primary-600);
+  color: white;
+}
+
+.words-card,
+.alphabet-card,
+.home-stat,
+.home-mode-card,
+.dialogue-bubble {
+  box-shadow: none;
+  border: 1px solid var(--border-color);
+}
+
+.home-hero {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: var(--space-xl);
+  align-items: center;
+  text-align: left;
+  background: transparent;
+  color: var(--text-primary);
+  box-shadow: none;
+  padding: var(--space-xl) 0;
+}
+
+.app.light .home-hero {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.home-hero-kicker {
+  color: var(--accent-500);
+}
+
+.home-hero h2 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+}
+
+.home-hero p {
+  margin: 0 0 var(--space-lg);
+}
+
+.home-hero-actions {
+  display: flex;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.home-false-friend {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: var(--space-xl);
+  text-align: center;
+}
+
+.home-false-friend-label {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  margin: 0 0 var(--space-md);
+}
+
+.home-false-friend-glyph {
+  font-family: var(--font-serif);
+  font-size: 5rem;
+  font-weight: 700;
+  color: var(--accent-500);
+  line-height: 1.1;
+}
+
+.home-false-friend-badges {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: var(--space-md) 0;
+}
+
+.home-badge {
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.home-badge.red {
+  background-color: var(--accent-500);
+  border-color: var(--accent-500);
+  color: white;
+}
+
+.home-false-friend-example {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  margin: 0 0 var(--space-sm);
+}
+
+.home-mono {
+  font-family: 'Azeret Mono', monospace;
+  font-size: 0.9em;
+  color: var(--primary-500);
+}
+
+.dark .home-mono {
+  color: var(--primary-300);
+}
+
+.home-stat-value {
+  color: var(--accent-500);
+}
+
+.dark .home-stat-value {
+  color: #ffb4ab;
+}
+
+.home-section-title {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  margin-bottom: var(--space-lg);
+}
+
+.home-mode-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 24px;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--primary-600);
+}
+
+.dark .home-mode-icon {
+  color: var(--primary-200);
+}
+
+.home-mode-step {
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-tertiary);
+}
+
+.home-mode-action {
+  font-weight: 700;
+  color: var(--accent-500);
+}
+
+.dark .home-mode-action {
+  color: #ffb4ab;
+}
+
+@media (max-width: 768px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+    padding: var(--space-lg) 0;
+  }
+}
+
+
+/* Rodapé na identidade Papel Editorial Eslavo */
+.footer-enhanced .material-symbols-outlined {
+  font-size: 20px;
+  color: var(--accent-500);
+}
+
+.dark .footer-enhanced .material-symbols-outlined {
+  color: #ffb4ab;
+}
+
+.footer-enhanced h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font-family: var(--font-serif);
+}
+
+.footer-enhanced .brand-icon {
+  background: var(--accent-500);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.footer-enhanced .cyrillic-letter {
+  font-family: var(--font-serif);
+  color: white;
+}
+
+.footer-enhanced .heart-icon {
+  font-size: 16px;
+  vertical-align: -3px;
+}
+
+.footer-enhanced .external-icon {
+  font-size: 14px;
+  vertical-align: -2px;
+}
+
+/* Toque moderno sobre o Papel Editorial Eslavo:
+   movimento discreto, elevação suave e transições — sem sair do papel. */
+::selection {
+  background-color: var(--accent-500);
+  color: white;
+}
+
+.app,
+.header,
+.footer-enhanced,
+.mode-selector,
+.words-card,
+.alphabet-card,
+.home-stat,
+.home-mode-card,
+.home-false-friend {
+  transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-hero-text,
+.home-false-friend,
+.home-stats,
+.home-section-title,
+.home-modes {
+  animation: fadeUp 550ms ease-out both;
+}
+
+.home-false-friend { animation-delay: 90ms; }
+.home-stats { animation-delay: 180ms; }
+.home-section-title { animation-delay: 260ms; }
+.home-modes { animation-delay: 340ms; }
+
+.home-mode-card,
+.words-card,
+.alphabet-card {
+  transition: transform 180ms ease-out, border-color 180ms ease-out,
+    box-shadow 180ms ease-out, background-color 300ms ease;
+}
+
+.home-mode-card:hover,
+.words-card:hover,
+.alphabet-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent-500);
+  box-shadow: 0 10px 24px rgba(41, 37, 36, 0.08);
+}
+
+.dark .home-mode-card:hover,
+.dark .words-card:hover,
+.dark .alphabet-card:hover {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.home-mode-card:hover .home-mode-action {
+  letter-spacing: 0.2px;
+}
+
+.home-mode-action {
+  transition: letter-spacing 180ms ease-out;
+}
+
+.words-btn,
+.filter-btn,
+.mode-btn,
+.dark-mode-toggle,
+.audio-btn {
+  transition: background-color 160ms ease-out, color 160ms ease-out,
+    border-color 160ms ease-out, transform 120ms ease-out;
+}
+
+.words-btn:active,
+.filter-btn:active,
+.mode-btn:active,
+.dark-mode-toggle:active,
+.audio-btn:active {
+  transform: scale(0.97);
+}
+
+.home-false-friend-glyph {
+  transition: transform 250ms ease-out;
+}
+
+.home-false-friend:hover .home-false-friend-glyph {
+  transform: scale(1.04) rotate(-1deg);
+}
+
+.header-logo {
+  transition: transform 200ms ease-out;
+}
+
+.header-brand:hover .header-logo {
+  transform: rotate(-4deg) scale(1.05);
 }

@@ -1810,3 +1810,109 @@ div.next-question-overlay{
   font-size: 1.1rem;
   flex-wrap: wrap;
 }
+
+
+/* Passo 8: ditado e teclado cirílico */
+.dictation-input {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  margin-bottom: var(--space-lg);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  background-color: var(--bg-tertiary);
+  border: 2px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+}
+
+.cyrillic-keyboard {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.keyboard-key {
+  flex: 1;
+  min-height: 48px;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-bottom-width: 3px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.keyboard-key:hover:not(:disabled) {
+  background-color: var(--primary-50);
+}
+
+.dark .keyboard-key:hover:not(:disabled) {
+  background-color: var(--primary-950);
+}
+
+.keyboard-key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.keyboard-key.wide {
+  flex: 2;
+  font-size: 1rem;
+}
+
+.keyboard-key.primary {
+  background-color: var(--primary-600);
+  border-color: var(--primary-700);
+  color: white;
+}
+
+.dictation-diff {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.dictation-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 44px;
+  font-size: 1.4rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+}
+
+.dictation-letter.ok {
+  background-color: rgba(34, 197, 94, 0.18);
+  color: #15803d;
+}
+
+.dictation-letter.wrong {
+  background-color: rgba(239, 68, 68, 0.18);
+  color: #b91c1c;
+  text-decoration: underline;
+}
+
+.dark .dictation-letter.ok {
+  color: #4ade80;
+}
+
+.dark .dictation-letter.wrong {
+  color: #f87171;
+}

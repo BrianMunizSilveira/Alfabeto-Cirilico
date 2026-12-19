@@ -6,6 +6,7 @@ import PracticeMode from './components/PracticeMode';
 import TestMode from './components/TestMode';
 import WordsMode from './components/WordsMode';
 import PhrasesMode from './components/PhrasesMode';
+import DictationMode from './components/DictationMode';
 
 // Importando o novo arquivo de estilos
 import './styles/modern.css';
@@ -41,7 +42,8 @@ export default function App() {
     { key: 'praticar', label: 'Praticar', icon: '🎯' },
     { key: 'testar', label: 'Testar', icon: '🧠' },
     { key: 'palavras', label: 'Palavras', icon: '🗣️' },
-    { key: 'frases', label: 'Frases', icon: '💬' }
+    { key: 'frases', label: 'Frases', icon: '💬' },
+    { key: 'ditado', label: 'Ditado', icon: '⌨️' }
   ];
 
   return (
@@ -83,6 +85,7 @@ export default function App() {
           {activeMode === 'testar' && <TestMode />}
           {activeMode === 'palavras' && <WordsMode />}
           {activeMode === 'frases' && <PhrasesMode />}
+          {activeMode === 'ditado' && <DictationMode />}
         </main>
 
         <Footer onNavigate={(mode) => {

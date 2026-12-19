@@ -44,12 +44,17 @@ export function Footer({ onNavigate }) {
       name: 'Frases',
       icon: '💬',
       mode: 'frases'
+    },
+    {
+      name: 'Ditado',
+      icon: '⌨️',
+      mode: 'ditado'
     }
   ], [])
 
   const stats = useMemo(() => [
     { label: '33 Letras', value: 'Alfabeto Completo' },
-    { label: '5 Modos', value: 'de Aprendizado' },
+    { label: '6 Modos', value: 'de Aprendizado' },
     { label: '100%', value: 'Gratuito' }
   ], [])
 
@@ -167,3 +172,4 @@ export function Footer({ onNavigate }) {
 }
 
 export default Footer
+  

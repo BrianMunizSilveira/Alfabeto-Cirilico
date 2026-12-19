@@ -1130,7 +1130,7 @@ export function TestMode() {
 
           {/* Feedback */}
           {showFeedback && currentQuestion && (
-            <div style={{
+            <div role="status" aria-live="polite" style={{
               background: selectedOption === currentQuestion.correctIndex ? '#f0fff4' : '#fff5f5',
               border: `2px solid ${selectedOption === currentQuestion.correctIndex ? '#48bb78' : '#f56565'}`,
               borderRadius: '12px',

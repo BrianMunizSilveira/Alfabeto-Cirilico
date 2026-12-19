@@ -49,18 +49,31 @@ export default function App() {
 
         <main className="container">
           {/* Seletor de Modo */}
-          <div className="mode-selector">
+          <nav className="mode-selector" aria-label="Modos de estudo">
             {modes.map(mode => (
               <button
                 key={mode.key}
                 onClick={() => setActiveMode(mode.key)}
                 className={`mode-btn ${activeMode === mode.key ? 'active' : 'inactive'}`}
+                aria-pressed={activeMode === mode.key}
               >
                 <span>{mode.icon}</span>
                 {mode.label}
               </button>
             ))}
-          </div>
+          </nav>
+
+          {activeMode === 'aprender' && (
+            <div className="continue-study">
+              <span>Já pegou o alfabeto?</span>
+              <button
+                className="words-btn words-btn-primary"
+                onClick={() => setActiveMode('palavras')}
+              >
+                Continuar para as palavras →
+              </button>
+            </div>
+          )}
 
           {/* Conteúdo dos Modos */}
           {activeMode === 'aprender' && <LearningMode />}

@@ -30,12 +30,19 @@ const speakWithBrowserVoice = (word, rate) => {
   speechSynthesis.speak(speech)
 }
 
-const speakWord = (word, rate = 0.85) => {
+const speakWord = (word, rate = 0.85, onDone) => {
   const audio = new Audio(
     `${process.env.PUBLIC_URL}/assets/audio/palavras/${audioSlug(word.leitura)}.mp3`
   )
   audio.playbackRate = rate < 0.85 ? 0.65 : 1
-  audio.play().catch(() => speakWithBrowserVoice(word, rate))
+  if (onDone) {
+    audio.onended = onDone
+    audio.onerror = onDone
+  }
+  audio.play().catch(() => {
+    speakWithBrowserVoice(word, rate)
+    if (onDone) setTimeout(onDone, 900)
+  })
 }
 
 const shuffle = (items) => {
@@ -98,6 +105,13 @@ export function WordsMode() {
   const [flashWord, setFlashWord] = useState(null)
   const [flashFlipped, setFlashFlipped] = useState(false)
   const [theme, setTheme] = useState('todos')
+  const [search, setSearch] = useState('')
+  const [playing, setPlaying] = useState(null)
+
+  const playWord = (word, rate) => {
+    setPlaying(word.palavra)
+    speakWord(word, rate, () => setPlaying(null))
+  }
   const [showReading, setShowReading] = useState(true)
   const [showTranslation, setShowTranslation] = useState(true)
   const [progress, setProgress] = useState(loadProgress)
@@ -238,9 +252,19 @@ export function WordsMode() {
     return 'aprendendo'
   }
 
-  const filteredWords = theme === 'todos'
-    ? wordsData
-    : wordsData.filter(w => w.tema === theme)
+  const normalizeText = (text) =>
+    text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+  const filteredWords = wordsData.filter(w => {
+    if (theme !== 'todos' && w.tema !== theme) return false
+    if (!search.trim()) return true
+    const query = normalizeText(search.trim())
+    return (
+      normalizeText(w.palavra).includes(query) ||
+      normalizeText(w.leitura).includes(query) ||
+      normalizeText(w.traducao).includes(query)
+    )
+  })
 
   const accuracy = answered > 0 ? Math.round((score / answered) * 100) : 0
 
@@ -326,7 +350,7 @@ export function WordsMode() {
             <>
               <h3>O que significa esta palavra?</h3>
               <div className='words-question-word'>{question.word.palavra}</div>
-              <button className='words-btn' onClick={() => speakWord(question.word)}>
+              <button className='words-btn' onClick={() => playWord(question.word)}>
                 🔊 Ouvir
               </button>
             </>
@@ -341,10 +365,10 @@ export function WordsMode() {
             <>
               <h3>Ouça e escolha a palavra escrita</h3>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                <button className='words-btn words-btn-primary' onClick={() => speakWord(question.word)}>
+                <button className='words-btn words-btn-primary' onClick={() => playWord(question.word)}>
                   🔊 Ouvir a palavra
                 </button>
-                <button className='words-btn' onClick={() => speakWord(question.word, 0.6)}>
+                <button className='words-btn' onClick={() => playWord(question.word, 0.6)}>
                   🐢 Ouvir devagar
                 </button>
               </div>
@@ -374,7 +398,7 @@ export function WordsMode() {
         </div>
 
         {showFeedback && (
-          <div className={`words-feedback ${isCorrect ? 'correct' : 'incorrect'}`}>
+          <div role='status' aria-live='polite' className={`words-feedback ${isCorrect ? 'correct' : 'incorrect'}`}>
             <div style={{ fontWeight: '700', fontSize: '18px', marginBottom: '8px' }}>
               {isCorrect ? '✅ Correto!' : '❌ Incorreto!'}
             </div>
@@ -471,13 +495,33 @@ export function WordsMode() {
         </div>
       )}
 
+      {tab === 'aprender' && (
+        <div className='words-search'>
+          <label className='visually-hidden' htmlFor='words-search-input'>
+            Buscar palavra em português, leitura ou cirílico
+          </label>
+          <input
+            id='words-search-input'
+            type='search'
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder='🔍 Buscar palavra (português, leitura ou cirílico)…'
+          />
+          {search.trim() && (
+            <span aria-live='polite'>
+              {filteredWords.length} {filteredWords.length === 1 ? 'palavra encontrada' : 'palavras encontradas'}
+            </span>
+          )}
+        </div>
+      )}
+
       {tab === 'quiz' ? renderQuiz() : tab === 'flashcard' ? (
-        <div className='words-quiz' style={{ textAlign: 'center' }}>
+        <div className={`words-quiz flashcard ${flashFlipped ? 'flipped' : ''}`} style={{ textAlign: 'center' }}>
           {flashWord && (
             <>
               <div className='words-question-word'>{flashWord.palavra}</div>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginBottom: '20px' }}>
-                <button className='words-btn' onClick={() => speakWord(flashWord)}>
+                <button className='words-btn' onClick={() => playWord(flashWord)}>
                   🔊 Ouvir
                 </button>
                 {!flashFlipped && (
@@ -551,12 +595,12 @@ export function WordsMode() {
                   <div className='words-card-header'>
                     <span className='words-card-word'>{word.palavra}</span>
                     <button
-                      className='audio-btn'
-                      onClick={() => speakWord(word)}
+                      className={`audio-btn ${playing === word.palavra ? 'playing' : ''}`}
+                      onClick={() => playWord(word)}
                       title={`Ouvir: ${word.palavra}`}
                       aria-label={`Ouvir a palavra ${word.palavra}`}
                     >
-                      🔊
+                      {playing === word.palavra ? '🔊…' : '🔊'}
                     </button>
                   </div>
                   {showReading && <div className='words-card-reading'>({word.leitura})</div>}

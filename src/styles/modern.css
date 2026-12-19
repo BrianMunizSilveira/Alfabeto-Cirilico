@@ -1581,3 +1581,135 @@ div.next-question-overlay{
 .words-mastery-cell.aprendendo { background-color: rgba(239, 68, 68, 0.18); }
 .words-mastery-cell.quase { background-color: rgba(245, 158, 11, 0.22); }
 .words-mastery-cell.dominada { background-color: rgba(16, 185, 129, 0.22); }
+
+
+/* =========================
+   Polish 6.5: acessibilidade, mobile e consistência
+========================= */
+
+/* Foco visível consistente para navegação por teclado */
+:focus-visible {
+  outline: 3px solid var(--primary-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Alvos de toque confortáveis */
+.filter-btn,
+.mode-btn,
+.audio-btn,
+.social-link,
+.words-btn,
+.dark-mode-toggle {
+  min-height: 44px;
+}
+
+.audio-btn {
+  min-width: 44px;
+}
+
+/* Barra de modos fixa ao rolar, principalmente no mobile */
+.mode-selector {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--bg-primary);
+  padding: var(--space-sm) 0;
+}
+
+/* Continuar estudando */
+.continue-study {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-lg);
+  font-weight: 600;
+}
+
+/* Busca de palavras */
+.words-search {
+  max-width: 560px;
+  margin: 0 auto var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.words-search input {
+  flex: 1;
+  min-width: 240px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font: inherit;
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-full);
+}
+
+.words-search input::placeholder {
+  color: var(--text-tertiary);
+}
+
+/* Hierarquia dos cartões de palavra */
+.words-card-word {
+  font-size: 1.9rem;
+  line-height: 1.15;
+}
+
+.words-card-translation {
+  font-size: 1.05rem;
+}
+
+.words-card .card-dica {
+  opacity: 0.85;
+}
+
+/* Estado tocando no áudio */
+.audio-btn.playing {
+  background-color: var(--primary-100);
+  transform: scale(1.08);
+}
+
+.dark .audio-btn.playing {
+  background-color: var(--primary-800);
+}
+
+/* Virada do flashcard */
+.flashcard {
+  transition: transform 0.35s ease;
+}
+
+.flashcard.flipped {
+  animation: flashFlip 0.35s ease;
+}
+
+@keyframes flashFlip {
+  from { transform: rotateY(90deg); opacity: 0.4; }
+  to { transform: rotateY(0); opacity: 1; }
+}
+
+/* Cabeçalho mais enxuto */
+.header {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-lg);
+}
+
+/* Respeitar quem pede menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

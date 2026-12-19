@@ -1,12 +1,12 @@
 import React, { useMemo } from 'react'
 
-export function Footer() {
+export function Footer({ onNavigate }) {
   // Constantes estáticas criadas fora do componente para evitar recriações em cada render
   const socialLinks = useMemo(() => [
     {
       name: 'GitHub',
       icon: '🔗',
-      url: 'https://github.com/BrianMunizSilveira/alfabeto-cirilico',
+      url: 'https://github.com/BrianMunizSilveira/Alfabeto-Cirilico',
       description: 'Código fonte'
     },
     {
@@ -17,21 +17,23 @@ export function Footer() {
     }
   ], [])
 
+  // Navegação de verdade: cada item troca o modo no App
+  // (antes eram links de hash que não levavam a lugar nenhum)
   const quickLinks = useMemo(() => [
     {
       name: 'Alfabeto Completo',
       icon: '📚',
-      url: '#alfabeto'
+      mode: 'aprender'
     },
     {
       name: 'Modo Prática',
-      icon: '🏆',
-      url: '#pratica'
+      icon: '🎯',
+      mode: 'praticar'
     },
     {
       name: 'Teste seus Conhecimentos',
-      icon: '👥',
-      url: '#teste'
+      icon: '🧠',
+      mode: 'testar'
     }
   ], [])
 
@@ -73,11 +75,15 @@ export function Footer() {
             <h4>📍 Navegação</h4>
             <ul className='footer-links'>
               {quickLinks.map((link) => (
-                <li key={link.url}>
-                  <a href={link.url} className='footer-link'>
+                <li key={link.mode}>
+                  <button
+                    type='button'
+                    onClick={() => onNavigate && onNavigate(link.mode)}
+                    className='footer-link footer-nav-btn'
+                  >
                     <span className='link-icon'>{link.icon}</span>
                     <span>{link.name}</span>
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>

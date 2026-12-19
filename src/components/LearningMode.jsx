@@ -105,28 +105,41 @@ export function LearningMode() {
     
   }, [enableAudio])
 
-  // Função de filtro otimizada com useMemo seria ideal, mas vamos manter simples
-  const filteredAlphabet = alphabetData.filter(letter => {
-    switch (filter) {
-      case 'maiusculas':
-      case 'minusculas':
-        return true
-      case 'semelhantes':
-        return letter.latin?.length === 1 && /^[A-Za-z]$/.test(letter.latin)
-      case 'diferentes':
-        return !letter.latin || letter.latin.length !== 1 || !/^[A-Za-z]$/.test(letter.latin)
+  // Filtros honestos, usando os campos grupo/falsaAmiga dos dados:
+  // iguais ao latim são só А, К, М, О, Т (mesma forma, mesmo som);
+  // В, Н, Р, С, Х, У parecem latinas, mas soam outra coisa
+  const IGUAIS_AO_LATIM = ['а', 'к', 'м', 'о', 'т']
+
+  const matchesFilter = (letter, key) => {
+    switch (key) {
+      case 'iguais':
+        return IGUAIS_AO_LATIM.includes(letter.minuscula)
+      case 'falsas-amigas':
+        return letter.falsaAmiga
+      case 'vogais':
+        return letter.grupo === 'vogal-dura' || letter.grupo === 'vogal-mole'
+      case 'consoantes':
+        return letter.grupo === 'consoante' || letter.grupo === 'semivogal'
+      case 'sinais':
+        return letter.grupo === 'sinal'
       default:
         return true
     }
-  })
+  }
+
+  const filteredAlphabet = alphabetData.filter(letter => matchesFilter(letter, filter))
 
   const filterOptions = [
-    { key: 'todos', label: 'Todos' },
-    { key: 'maiusculas', label: 'Maiúsculas' },
-    { key: 'minusculas', label: 'Minúsculas' },
-    { key: 'semelhantes', label: 'Semelhantes ao Latim' },
-    { key: 'diferentes', label: 'Diferentes do Latim' }
-  ]
+    { key: 'todos', label: 'Todas' },
+    { key: 'iguais', label: 'Iguais ao latim' },
+    { key: 'falsas-amigas', label: '⚠️ Falsas amigas' },
+    { key: 'vogais', label: 'Vogais' },
+    { key: 'consoantes', label: 'Consoantes' },
+    { key: 'sinais', label: 'Sinais' }
+  ].map(option => ({
+    ...option,
+    count: alphabetData.filter(letter => matchesFilter(letter, option.key)).length
+  }))
 
   return (
     <div onClick={enableAudio}> {/* Habilita áudio com qualquer clique */}
@@ -153,7 +166,7 @@ export function LearningMode() {
             onClick={() => setFilter(option.key)}
             className={`filter-btn ${filter === option.key ? 'active' : 'inactive'}`}
           >
-            {option.label}
+            {option.label} ({option.count})
           </button>
         ))}
       </div>

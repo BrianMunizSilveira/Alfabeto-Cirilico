@@ -1230,3 +1230,112 @@ div.next-question-overlay{
   white-space: nowrap;
   border-width: 0;
 }
+
+/* =========================
+   Passo 4: tema claro completo, selo de falsa amiga
+   e navegação do rodapé
+========================= */
+
+/* A página inteira acompanha o tema, não só o cabeçalho */
+.app {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* Cabeçalho no tema claro: gradiente suave, texto escuro */
+.app.light .header {
+  background: linear-gradient(135deg, var(--primary-100) 0%, var(--primary-200) 100%);
+  color: var(--neutral-900);
+}
+
+.app.light .header h1 {
+  text-shadow: none;
+}
+
+.app.light .dark-mode-toggle {
+  background-color: rgba(255, 255, 255, 0.65);
+  color: var(--primary-800);
+}
+
+.app.light .dark-mode-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+/* Rodapé no tema claro (antes era escuro nos dois temas) */
+.app.light .footer-enhanced {
+  background-color: var(--neutral-100);
+  color: var(--neutral-700);
+}
+
+.app.light .footer-section h4,
+.app.light .footer-brand h3 {
+  color: var(--neutral-900);
+}
+
+.app.light .brand-subtitle,
+.app.light .footer-description,
+.app.light .contact-description,
+.app.light .stat-label,
+.app.light .copyright,
+.app.light .photo-credit {
+  color: var(--neutral-600);
+}
+
+.app.light .learning-tip,
+.app.light .stat-item,
+.app.light .social-link {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.app.light .learning-tip:hover,
+.app.light .social-link:hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.app.light .footer-link {
+  color: var(--neutral-700);
+}
+
+.app.light .footer-link:hover {
+  color: var(--primary-700);
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.app.light .footer-bottom {
+  background-color: var(--neutral-200);
+}
+
+.app.light .stat-value {
+  color: var(--primary-700);
+}
+
+/* Botões de navegação do rodapé com cara de link */
+.footer-nav-btn {
+  background: none;
+  border: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+/* Selo de falsa amiga e dica no cartão do Aprender */
+.false-friend-badge {
+  display: inline-block;
+  margin: 0 auto var(--space-sm);
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background-color: rgba(245, 158, 11, 0.18);
+  color: var(--warning-500);
+  border: 1px solid var(--warning-500);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.card-dica {
+  margin-top: var(--space-sm);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}

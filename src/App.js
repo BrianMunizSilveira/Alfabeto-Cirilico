@@ -66,7 +66,10 @@ export default function App() {
           {activeMode === 'testar' && <TestMode />}
         </main>
 
-        <Footer />
+        <Footer onNavigate={(mode) => {
+          setActiveMode(mode);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }} />
       </div>
     </>
   );

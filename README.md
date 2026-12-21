@@ -69,6 +69,18 @@ src/
   App.js
 ```
 
+## Atividade do repositório
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BrianMunizSilveira/BrianMunizSilveira/main/glancecard/Alfabeto-Cirilico-dark.svg">
+  <img src="https://raw.githubusercontent.com/BrianMunizSilveira/BrianMunizSilveira/main/glancecard/Alfabeto-Cirilico-light.svg" width="880" alt="Atividade do repositório Alfabeto-Cirilico">
+</picture><br>
+<sub>Feito com <a href="https://github.com/gfazioli/glancecard">glancecard</a> · atualizado diariamente</sub>
+
+</div>
+
 ## Licença
 
 MIT — veja [LICENSE](LICENSE).

@@ -1547,6 +1547,13 @@ div.next-question-overlay{
   color: white;
 }
 
+/* Botões secundários no tema escuro: o azul-marinho do tema claro
+   ficava ilegível sobre o fundo escuro (1,28:1) */
+.dark .words-btn:not(.words-btn-primary):not(.words-btn-review) {
+  color: var(--primary-200);
+  border-color: var(--primary-300);
+}
+
 
 /* Passo 6: mapa de domínio das palavras */
 .words-progress-map {

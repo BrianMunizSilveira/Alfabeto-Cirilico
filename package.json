@@ -1,6 +1,6 @@
 {
   "name": "alfabeto-cirilico",
-  "version": "2.2.2",
+  "version": "2.2.3",
   "private": true,
   "dependencies": {
     "@testing-library/dom": "^10.4.0",

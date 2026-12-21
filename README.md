@@ -6,6 +6,8 @@ Plataforma interativa para brasileiros aprenderem russo do zero, começando pelo
 
 **Site:** https://alfabeto-cirilico.vercel.app/
 
+![Tela inicial do Aprenda Cirílico](docs/screenshot-home.png)
+
 ## Por que existe
 
 Criei esta página porque queria aprender russo e não conhecia ninguém que falasse a língua para me ensinar. Ela é a minha ferramenta de estudo: cada modo nasceu de uma necessidade real de quem está aprendendo, e o conteúdo segue a ordem natural de quem sai do alfabeto para as primeiras conversas.

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import alphabetData from '../data/alphabetData'
 import wordsData from '../data/wordsData'
 import phrasesData from '../data/phrasesData'
@@ -218,8 +218,7 @@ function recordAnswer(item, correct) {
 }
 
 export function DailyReviewMode({ onNavigate }) {
-  const [sessionKey, setSessionKey] = useState(0)
-  const items = useMemo(() => buildSession(), [sessionKey])
+  const [items, setItems] = useState(() => buildSession())
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState(null)
   const [results, setResults] = useState([])
@@ -253,7 +252,7 @@ export function DailyReviewMode({ onNavigate }) {
     setIndex(0)
     setSelected(null)
     setResults([])
-    setSessionKey(sessionKey + 1)
+    setItems(buildSession())
   }
 
   if (finished) {

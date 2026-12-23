@@ -2857,3 +2857,19 @@ div.next-question-overlay{
     white-space: nowrap;
   }
 }
+
+/* Correção do transbordo do item Revisão (V2.3.1) */
+@media (min-width: 901px) {
+  .mode-selector {
+    width: max-content;
+    max-width: calc(100vw - 48px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mode-selector::-webkit-scrollbar { display: none; }
+  .mode-btn {
+    padding: 9px 11px;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+  }
+}

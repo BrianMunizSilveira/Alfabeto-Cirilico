@@ -8,6 +8,7 @@ import WordsMode from './components/WordsMode';
 import PhrasesMode from './components/PhrasesMode';
 import DictationMode from './components/DictationMode';
 import HomeMode from './components/HomeMode';
+import DailyReviewMode from './components/DailyReviewMode';
 
 // Importando o novo arquivo de estilos
 import './styles/modern.css';
@@ -59,7 +60,8 @@ export default function App() {
     { key: 'testar', label: 'Testar', icon: 'quiz' },
     { key: 'palavras', label: 'Palavras', icon: 'translate' },
     { key: 'frases', label: 'Frases', icon: 'forum' },
-    { key: 'ditado', label: 'Ditado', icon: 'keyboard' }
+    { key: 'ditado', label: 'Ditado', icon: 'keyboard' },
+    { key: 'revisao', label: 'Revisão', icon: 'today' }
   ];
 
   return (
@@ -124,6 +126,7 @@ export default function App() {
           {activeMode === 'palavras' && <WordsMode />}
           {activeMode === 'frases' && <PhrasesMode />}
           {activeMode === 'ditado' && <DictationMode />}
+          {activeMode === 'revisao' && <DailyReviewMode onNavigate={setActiveMode} />}
         </main>
 
         <Footer onNavigate={(mode) => {

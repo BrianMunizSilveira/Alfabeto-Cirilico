@@ -62,6 +62,10 @@ export function HomeMode({ onNavigate }) {
   const dueToday = dictation && dictation.schedule
     ? Object.values(dictation.schedule).filter(entry => entry.next <= Date.now()).length
     : 0
+  const dailyDone = (() => {
+    const daily = readJson('aprenda-cirilico-revisao-dia-v1')
+    return daily && daily.date === todayKey() ? daily : null
+  })()
 
   const stats = [
     { valor: `${lettersMastered}/33`, rotulo: 'letras dominadas' },
@@ -81,21 +85,16 @@ export function HomeMode({ onNavigate }) {
             dia certo — no seu ritmo, 10 minutos por dia.
           </p>
           <div className='home-hero-actions'>
-            {dueToday > 0 ? (
-              <button
-                className='words-btn words-btn-primary home-hero-cta'
-                onClick={() => onNavigate('ditado')}
-              >
-                Revisar {dueToday} {dueToday === 1 ? 'palavra vencida' : 'palavras vencidas'} hoje
-              </button>
-            ) : (
-              <button
-                className='words-btn words-btn-primary home-hero-cta'
-                onClick={() => onNavigate('aprender')}
-              >
-                Começar por Aprender
-              </button>
-            )}
+            <button
+              className='words-btn words-btn-primary home-hero-cta'
+              onClick={() => onNavigate('revisao')}
+            >
+              {dailyDone
+                ? `Revisão de hoje feita (${dailyDone.acertos}/${dailyDone.total}) — fazer outra`
+                : dueToday > 0
+                  ? `Estudar 10 minutos — ${dueToday} ${dueToday === 1 ? 'palavra vencida' : 'palavras vencidas'}`
+                  : 'Estudar 10 minutos'}
+            </button>
             <button className='words-btn home-hero-cta' onClick={() => onNavigate('praticar')}>
               Ir para Flashcards
             </button>

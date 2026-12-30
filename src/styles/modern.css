@@ -2873,3 +2873,75 @@ div.next-question-overlay{
     flex-shrink: 0;
   }
 }
+
+
+/* Contagem e etiqueta dentro do flashcard (V2.3.2) */
+.card-counter {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+}
+.card-group-tag {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 3px 10px;
+}
+.card-group-tag.false-friend {
+  color: var(--accent-500);
+  border-color: var(--accent-500);
+}
+.dark .card-group-tag.false-friend { color: #ff8a80; border-color: #ff8a80; }
+.card-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  overflow: hidden;
+  background-color: var(--bg-tertiary);
+}
+.card-progress > span {
+  display: block;
+  height: 100%;
+  background-color: var(--accent-500);
+  transition: width 0.3s ease;
+}
+
+/* Flashcard com dica sem quebrar o layout (V2.3.2) */
+.card-inner { height: 20rem; }
+.card-face {
+  justify-content: flex-start;
+  padding: 52px var(--space-xl) var(--space-lg);
+  overflow: hidden;
+}
+.card-letter { margin-bottom: var(--space-md); }
+.hint-box {
+  padding: 10px 14px;
+  margin-bottom: 0;
+  font-size: 0.95rem;
+  max-width: 100%;
+}
+.hint-box p { margin: 0; }
+.card-controls { margin-top: auto; }
+@media (max-width: 640px) {
+  .card-inner { height: 21rem; }
+  .card-face { padding: 52px 16px 16px; }
+}

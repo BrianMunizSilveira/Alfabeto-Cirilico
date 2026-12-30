@@ -20,6 +20,18 @@ const playLetterAudio = (letter) => {
   audio.onerror = speakFallback
   audio.play().catch(speakFallback)
 }
+
+const GROUP_LABELS = {
+  'vogal-dura': 'Vogal',
+  'vogal-mole': 'Vogal mole',
+  consoante: 'Consoante',
+  semivogal: 'Semivogal',
+  sinal: 'Sinal'
+}
+
+const groupTag = (letter) =>
+  letter.falsaAmiga ? 'Falsa amiga' : GROUP_LABELS[letter.grupo] || ''
+
 export function PracticeMode () {
   const [currentLetterIndex, setCurrentLetterIndex] = useState(0)
   const [isFlipped, setIsFlipped] = useState(false)
@@ -74,6 +86,15 @@ export function PracticeMode () {
         <div className={`card-inner ${isFlipped ? 'flipped' : ''}`}>
           {/* Frente do Card */}
           <div className='card-face'>
+            <span className={`card-group-tag ${currentLetter.falsaAmiga ? 'false-friend' : ''}`}>
+              {groupTag(currentLetter)}
+            </span>
+            <span className='card-counter' aria-label={`Letra ${currentLetterIndex + 1} de ${alphabetData.length}`}>
+              {currentLetterIndex + 1}/{alphabetData.length}
+            </span>
+            <span className='card-progress' aria-hidden='true'>
+              <span style={{ width: `${((currentLetterIndex + 1) / alphabetData.length) * 100}%` }} />
+            </span>
             <div className='card-letter'>
               {currentLetter.maiuscula} {currentLetter.minuscula}
             </div>
@@ -108,6 +129,15 @@ export function PracticeMode () {
 
           {/* Verso do Card */}
           <div className='card-face card-back'>
+            <span className={`card-group-tag ${currentLetter.falsaAmiga ? 'false-friend' : ''}`}>
+              {groupTag(currentLetter)}
+            </span>
+            <span className='card-counter' aria-label={`Letra ${currentLetterIndex + 1} de ${alphabetData.length}`}>
+              {currentLetterIndex + 1}/{alphabetData.length}
+            </span>
+            <span className='card-progress' aria-hidden='true'>
+              <span style={{ width: `${((currentLetterIndex + 1) / alphabetData.length) * 100}%` }} />
+            </span>
             <h3>Detalhes:</h3>
             <div style={{ textAlign: 'left' }}>
               <p>
@@ -159,9 +189,6 @@ export function PracticeMode () {
         </button>
       </div>
 
-      <div className='counter'>
-        Letra {currentLetterIndex + 1} de {alphabetData.length}
-      </div>
     </div>
   )
 }
